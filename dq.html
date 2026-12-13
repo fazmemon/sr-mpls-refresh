@@ -428,10 +428,11 @@
       <ul class="notes" style="margin-top:6px">
         <li>This is already how the large estates work: p99 per service, latency under load, step time per job.</li>
         <li>What that practice lacks is a way to <b>add the tail up along a path</b>, and to hand a share of it to each team and each supplier. That is the gap ΔQ fills, and it is the rest of this deck.</li>
+        <li>In November 2026 the IETF turned the workshop into a method: <b>RFC 10084, Quality of Outcome</b>. A requirement is two latency curves, one for optimal performance and one for the point it becomes unacceptable, and the score is where the measurement falls between them. It builds on Quality Attenuation, the foundation of this deck.</li>
       </ul>
     </div>
   </div>
-  <p class="src">RFC 9318, IAB Workshop Report: Measuring Network Quality for End-Users, October 2022, §5</p>
+  <p class="src">RFC 9318, IAB Workshop Report: Measuring Network Quality for End-Users, October 2022, §5; RFC 10084, Quality of Outcome (QoO), IETF, November 2026, §3</p>
 </section>
 
 <!-- ============ 1.8 ============ -->
@@ -476,10 +477,10 @@
     <div class="step"><div class="n">Measure everything</div><div class="t">A probe mesh between every pair, compose nothing</div><div class="d">Works at the largest scale and cost. Cannot hand a budget to a supplier, and cannot predict a path that does not exist yet.</div></div>
   </div>
   <ul class="notes">
-    <li><b>Where ΔQ sits:</b> between the first and the third. A measured distribution, loss included, that composes by ordinary convolution, from a cheap probe, with a standard behind it. Its weakness is adoption and tooling, which is why the first demo is ours to build.</li>
+    <li><b>Where ΔQ sits:</b> between the first and the third. A measured distribution, loss included, that composes by ordinary convolution, from a cheap probe, with a standard behind it. Adoption has started: the IETF published Quality of Outcome, built on the same foundation, as RFC 10084 in November 2026, and it thanks Neil Davies and Peter Thompson of PNSol by name. Tooling is still thin, which is why the first demo is ours to build.</li>
     <li>Adding percentiles, and simulating for six months, are the other two, and the earlier pages say why neither answers the question.</li>
   </ul>
-  <p class="src">Dean and Barroso, "The Tail at Scale", 2013; network calculus after Cruz and Le Boudec; the seat's own knowledge, not from the corpus</p>
+  <p class="src">Dean and Barroso, "The Tail at Scale", 2013; network calculus after Cruz and Le Boudec; the seat's own knowledge, not from the corpus; RFC 10084, §3 and Acknowledgements</p>
 </section>
 
 <!-- ============ 1.9 ============ -->
