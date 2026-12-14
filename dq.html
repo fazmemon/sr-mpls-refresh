@@ -389,8 +389,9 @@
   <ul class="notes" style="margin-top:12px">
     <li>Same request, same bytes. Want it back in 3 s and it "needs" 29 kbit/s. Accept 8 s and it needs 11. The bandwidth figure is an <b>output</b> of the quality delivered, not an input.</li>
     <li>That is why a capacity plan written in Gbit/s cannot be handed from the fabric team to the DCI team to the provider. Each adds its own margin, because none of them can say what the others' figure means for the job.</li>
+    <li>Two questions hide in the one. <b>Capacity</b>: is there room for the bytes. <b>Schedulability</b>: can they be sequenced so that each arrives in time. A link can pass the first and fail the second.</li>
   </ul>
-  <p class="src">TR-452.1 §4.2.2 and §6.3; the request example from PNSol's published HTTP analysis</p>
+  <p class="src">TR-452.1 §4.2.2 and §6.3; the request example from PNSol's published HTTP analysis; PNSol, "Capacity is not king: schedulability is supreme" (2013)</p>
 </section>
 
 <!-- ============ 1.6 ============ -->
@@ -500,6 +501,10 @@
     <div class="tile"><div class="lbl">it is cheap</div><div class="sub">A low-rate test stream and timestamps at two or more points. The silicon already has them. There is a standard for it.</div></div>
     <div class="tile"><div class="lbl">it names the lever</div><div class="sub">Splits into what the design did, what the link rate did, what queueing did. Only the last is ours to schedule.</div></div>
   </div>
+  <ul class="notes" style="margin-top:12px">
+    <li>What it has been worth elsewhere: BT's wholesale broadband arm changed its capacity planning rules after this kind of measurement, for a potential 30 % more use of key resources and a saving estimated at £2.3m. The supplier's own account, 2012.</li>
+  </ul>
+  <p class="src">PNSol workshop p.145 · PNSol, BT Operate case study (2012)</p>
 </section>
 
 <!-- ============ CHAPTER 2 TITLE ============ -->
@@ -826,8 +831,9 @@
   <ul class="notes" style="margin-top:14px">
     <li>Single-point measures can only speak to <b>capacity</b>. Multi-point measures speak to <b>schedulability</b> as well.</li>
     <li>Round-trip measures conflate the two directions and the far end's compute. Each direction needs its own curve; a round trip can then be synthesised.</li>
+    <li>The condition: a curve predicts only while the path is <b>stationary</b>, its statistics holding steady over the period. On a stationary path a small number of samples converges. On one that is not, it does not.</li>
   </ul>
-  <p class="src">PNSol workshop pp.68–69 · PNSol, "Advanced measurement" deck, slides 7–9</p>
+  <p class="src">PNSol workshop pp.34, 68–69 · PNSol, "Advanced measurement" deck, slides 7–9</p>
 </section>
 
 <!-- ============ 3.3 ============ -->
@@ -1030,9 +1036,9 @@
   <ul class="notes" style="margin-top:16px">
     <li>The contour on a QoE surface is a <b>boundary</b>. Inside it the outcome is delivered. Outside it the hazard is armed; whether it matures depends on how far outside, and on the other elements of the path.</li>
     <li>Borrowed from safety-critical systems, where this language is normal. It replaces "the network gives you what it gives you".</li>
-    <li>Supply has four properties: connectivity, continuity, capacity and <b>stationarity</b>. The last is the one forgotten, and the one that arms most hazards.</li>
+    <li>Supply has four properties: connectivity, continuity, capacity and <b>stationarity</b>. The last is the one forgotten, and the one that arms most hazards. It means the path's behaviour holds steady for longer than the control loops that adapt to it. When it moves faster than they do, they do not converge.</li>
   </ul>
-  <p class="src">PNSol workshop p.92 · PNSol, hazards and broadband economics; Future Combat Systems case write-up (2015)</p>
+  <p class="src">PNSol workshop pp.92, 106, 109 · PNSol, hazards and broadband economics; Future Combat Systems case write-up (2015)</p>
 </section>
 
 <!-- ============ 4.5 ============ -->
@@ -1048,8 +1054,9 @@
     <li>Elastic and inelastic flows need different treatment. <b>RPC and low-duty-cycle flows inside long-lived TCP sessions are inelastic</b>: TCP is being used for assured delivery there, not for rate adaptation.</li>
     <li>Elastic flows need bounds in <b>both directions</b>; the acknowledgement path is where video fails. Large providers turned their TCP windows down for consistency across many users.</li>
     <li>Burst arrivals see far higher loss than spaced ones, because a queue that just dropped is still full. Architectures that batch, offload engines and very fast cores, turn random loss into <b>burst loss</b>.</li>
+    <li>What it has been worth: BT's wholesale broadband arm changed its planning rules after measuring where quality actually fell away as load rose. A potential 30 % more use of key resources, a saving estimated at £2.3m. The supplier's own account, 2012.</li>
   </ul>
-  <p class="src">PNSol workshop pp.106, 108, 110, 112–113, 118, 125</p>
+  <p class="src">PNSol workshop pp.106, 108, 110, 112–113, 118, 125, 145 · PNSol, BT Operate case study (2012)</p>
 </section>
 
 <!-- ============ 4.6 ============ -->
@@ -1089,7 +1096,9 @@
   </div>
   <ul class="notes">
     <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·11 give each domain its own kicker, measurement and lever.</li>
+    <li>Who carries the timing risk differs too. The backend is built non-blocking, to the vendor's reference design: provisioned to peak, so the risk is bought out with capacity. The frontend is shared and usually oversubscribed, so the risk sits with whoever designs it.</li>
   </ul>
+  <p class="src">PNSol workshop p.129 (more than peak is the manufacturer's rule) · the backend reference-design point is the seat's own knowledge, not from the corpus</p>
 </section>
 
 <!-- ============ 4.8 BACKEND ============ -->
@@ -1128,6 +1137,7 @@
         <li><b>RPC and control traffic inside long-lived TCP sessions are inelastic.</b> TCP is being used for assured delivery there, not for rate adaptation. They need a bound, not a share.</li>
         <li>Bulk transfers are elastic and need bounds in <b>both directions</b>: the acknowledgement path is where throughput dies.</li>
         <li>Burst arrivals see far higher loss than spaced ones. NIC offload and large send batches turn random loss into <b>burst loss</b>; the retransmit timeout is the delay the job feels.</li>
+        <li><b>A share of a link is not a link.</b> Two parties share one in halves. A runs at 60 % while B is quiet. B claims its half, and A is at 120 % of what it now has. Load that was fine is overload, and the queue already there drains more slowly. Two tenants, or two classes, on one uplink or DCI behave the same way.</li>
       </ul>
     </div>
     <div class="card">
@@ -1139,7 +1149,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.106–110, 113, 118 · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
+  <p class="src">PNSol workshop pp.106–110, 113, 118, 130 · PNSol, "Capacity is not king: schedulability is supreme" (2013) · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
 </section>
 
 <!-- ============ 4.10 WAN ============ -->
