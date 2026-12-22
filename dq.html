@@ -238,7 +238,7 @@
     <div class="card chart">
       <div class="ct">One-way delay against packet size, one path. The line is the floor; the scatter above it is queueing.</div>
       <div id="p-gsv1" data-plot="gsv"></div>
-      <div class="schematic">Points simulated from published access-line figures (floor 16.9 ms, 13.3 µs per octet, queueing mean 1.7 ms). The shape is what matters; the fabric's own plot is the demo.</div>
+      <div class="schematic">Points simulated from published access-line figures (floor 16.9 ms, 13.3 µs per octet, queueing mean 1.7 ms). The shape is what matters; the same plot measured on the lab fabric is page 3·6.</div>
     </div>
     <div>
       <ul class="notes">
@@ -626,6 +626,7 @@
         <li>Take a fixed set of packets holding a fixed amount of data. The time to send them all is the same <b>whatever order</b> you send them in. Total delay is conserved.</li>
         <li>You can reduce total delay by <b>deliberately losing</b> some packets. That trades delay for loss. The attenuation is conserved.</li>
         <li>So <b>no scheduling algorithm "does work"</b>. It apportions impairment. Its worth is judged by outcomes across the flows, never at the queue.</li>
+        <li>The lab shows it. On page 1·7 the checkpoint class went from 14 ms to 0.46 ms. That delay did not vanish: the bulk flows now wait in its place. The checkpoint stream is about a thousandth of the link, so the bulk's share of the cost is too small to see in its throughput, 992 then 993 Mbit/s.</li>
       </ul>
     </div>
     <div class="card">
@@ -637,7 +638,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.4–5, 51–52 · Davies, Ofcom 2009, slide 13</p>
+  <p class="src">PNSol workshop pp.4–5, 51–52 · Davies, Ofcom 2009, slide 13 · lab figures from page 1·7</p>
 </section>
 
 <!-- ============ 2.5 ============ -->
@@ -706,8 +707,9 @@
         <li>Before the telegraph, distance ruled. Then for a century every improvement was a smaller <b>S</b>: a 32 kbaud modem was twice as good as 16.</li>
         <li>Now G has started to <b>rise</b> with more complex architectures, and V has come to <b>dominate S</b>. An 8 Mbit/s line may be far less than twice as good as a 4 Mbit/s one.</li>
         <li>As S shrinks, G and V are what is left, the same way Amdahl's law limits a parallel speed-up. Buying link rate has diminishing returns; managing V does not.</li>
+        <li>Inside a 100G fabric S is 0.08 ns per byte: a 9,000-byte frame clocks out in 0.72 µs. There is almost nothing left to buy from link rate. What the job feels is V.</li>
       </ul>
-      <p class="src">PNSol workshop p.90 (their assumptions stated there) and p.86</p>
+      <p class="src">PNSol workshop p.90 (their assumptions stated there) and p.86 · the 100G figure is arithmetic</p>
     </div>
   </div>
 </section>
@@ -762,6 +764,7 @@
         <li>A requirement is a <b>boundary</b>, not a target: how rare the bad outcomes must be, with the failure allowance written in. Here 0.5 % may never complete.</li>
         <li>Delivered curve always <b>left of and above</b> the requirement means it was met. The horizontal gap is <b>operational slack</b>, an early warning and a measure of how much can still be sold.</li>
         <li>Statistics here means the instantaneous, predictive kind you can check in a small sample.</li>
+        <li>The demo's budget on page 1·7 is the same object with one step: 99.9 % within 2 ms. After the fix the slowest of 1,000 packets took 0.56 ms, so the slack was about 1.4 ms.</li>
       </ul>
       <p class="src">PNSol workshop pp.34, 73–76 · Davies, Ofcom 2009, slide 15 · IETF 2021 §3 (slack and hazard)</p>
     </div>
@@ -786,12 +789,12 @@
   <p class="kicker">3 · 1</p>
   <h2>Where to measure: at the boundaries, and halve to localise</h2>
   <div class="flow" style="grid-template-columns:repeat(6,1fr); gap:8px">
-    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">A</div><div class="sub">client</div></div>
-    <div class="tile hl" style="text-align:center; padding:10px"><div class="lbl">B</div><div class="sub">access edge</div></div>
-    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">C</div><div class="sub">aggregation</div></div>
-    <div class="tile hl" style="text-align:center; padding:10px"><div class="lbl">D</div><div class="sub">core edge</div></div>
-    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">E</div><div class="sub">service boundary</div></div>
-    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">F</div><div class="sub">server</div></div>
+    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">A</div><div class="sub">GPU server</div></div>
+    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">B</div><div class="sub">leaf and spine</div></div>
+    <div class="tile hl" style="text-align:center; padding:10px"><div class="lbl">C</div><div class="sub">border, first site</div></div>
+    <div class="tile hl" style="text-align:center; padding:10px"><div class="lbl">D</div><div class="sub">border, second site</div></div>
+    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">E</div><div class="sub">spine and leaf</div></div>
+    <div class="tile" style="text-align:center; padding:10px"><div class="lbl">F</div><div class="sub">storage</div></div>
   </div>
   <div class="grid" style="margin-top:16px; grid-template-columns:1fr 1fr">
     <div class="card">
@@ -810,7 +813,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IETF 2021 §5</p>
+  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IETF 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 4·11)</p>
 </section>
 
 <!-- ============ 3.2 WORKED EXAMPLE ============ -->
@@ -962,7 +965,7 @@
     <div class="card">
       <div class="ct" style="margin:0 0 8px">The levers</div>
       <ul class="notes" style="margin:0">
-        <li><b>Classes by cherish and urgency.</b> A flow's cell in the trading grid is its treatment: which loss it may take, which delay.</li>
+        <li><b>Classes by cherish and urgency.</b> A flow's cell in the trading grid is its treatment: which loss it may take, which delay. The fix on page 1·7 is the smallest case: one urgent class for the checkpoint traffic, one classifier line.</li>
         <li><b>An economy class.</b> To run an element hot, something must absorb the attenuation that the standard and superior classes shed. Give it a deliberately weak contract so its attenuation never triggers an upgrade. Time-shiftable work belongs there.</li>
         <li><b>Pre-contention at ingress.</b> Know the contention points and shape before them, so the queues that matter never fill. This is how the first quality-assured ISP made sign-language video work over 256 kbit/s DSL.</li>
         <li><b>Capacity, last.</b> Only once the structure says G or S is the limit.</li>
@@ -981,9 +984,36 @@
   <p class="src">PNSol workshop pp.36, 111–115 · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
 </section>
 
+<!-- ============ a worked contract from the home lab ============ -->
+<section data-views="full eng">
+  <p class="kicker">3 · 9</p>
+  <h2>A worked contract: a checkpoint write between two sites</h2>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr">
+    <div class="card">
+      <table style="font-size:.58em; width:100%; border-collapse:collapse;">
+        <tr style="color:var(--muted); text-align:left"><th style="padding:6px 8px">also on the long link</th><th style="padding:6px 8px">queues</th><th style="padding:6px 8px">inside 2 ms</th><th style="padding:6px 8px">verdict</th></tr>
+        <tr><td style="padding:6px 8px">nothing</td><td>one</td><td>1,000 of 1,000</td><td>met; slowest 1.1 ms</td></tr>
+        <tr><td style="padding:6px 8px">bulk traffic, filling it</td><td>one</td><td>0 of 1,000</td><td><b>broken</b>: median 14 ms, 7 lost</td></tr>
+        <tr><td style="padding:6px 8px">bulk traffic, filling it</td><td>checkpoint class served first</td><td>1,000 of 1,000</td><td><b>met</b>; slowest 0.56 ms, 1.4 ms of slack</td></tr>
+        <tr><td style="padding:6px 8px">the same, and a fault on one hop in the second site</td><td>checkpoint class served first</td><td>0 of 1,000</td><td><b>broken</b>: median 3.5 ms, 13 lost; the taps name the second site</td></tr>
+      </table>
+      <div class="schematic" style="margin:8px 0 0">Measured on the lab fabric, 5 and 6 December 2026, 1,000 packets per run. Demand side: a checkpoint stream of 100 packets a second of 1,400 bytes, about 1.1 Mbit/s. Supply side: one-way delay of 2 ms or less for 999 packets in 1,000, over a 1 Gbit/s link between the sites. The 2 ms is the lab's stand-in; the real budgets come from the work side.</div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li>The checkpoint stream is a thousandth of the link. <b>Capacity is never the problem here. Schedulability is.</b></li>
+        <li>The contract is written in <b>offered load, and delivered delay and loss</b>: this much checkpoint traffic in; 999 in 1,000 inside 2 ms out. Bandwidth is not mentioned.</li>
+        <li>The bound on the demand side is part of it. A class that is served first and may offer anything starves the rest. Served first is safe here because the class is small and bounded.</li>
+        <li>The last row is the contract working as an alarm: the curve was breached, and the measurement said where.</li>
+      </ul>
+      <p class="src">Home lab runs, 5 and 6 December 2026 · the form of the contract: PNSol workshop pp.97–99, 107</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ 3.6 ============ -->
 <section data-views="full">
-  <p class="kicker">3 · 9</p>
+  <p class="kicker">3 · 10</p>
   <h2>A worked contract: three toll-quality voice lines over one DSL line</h2>
   <div class="grid" style="grid-template-columns:1.2fr 1fr">
     <div class="card">
@@ -1064,18 +1094,19 @@
   <p class="kicker">4 · 3</p>
   <h2>Budgets along the path and across suppliers</h2>
   <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr">
-    <div class="tile" style="text-align:center"><div class="lbl">campus / access</div><div class="val" style="font-size:1em">⌈ΔQ⌉₁</div><div class="sub">one owner, one budget</div></div>
+    <div class="tile" style="text-align:center"><div class="lbl">first site</div><div class="val" style="font-size:1em">⌈ΔQ⌉₁</div><div class="sub">one owner, one budget</div></div>
     <div class="arrow">⊕</div>
-    <div class="tile" style="text-align:center"><div class="lbl">backbone or supplier</div><div class="val" style="font-size:1em">⌈ΔQ⌉₂</div><div class="sub">contracted at the boundary</div></div>
+    <div class="tile" style="text-align:center"><div class="lbl">interconnect or provider</div><div class="val" style="font-size:1em">⌈ΔQ⌉₂</div><div class="sub">contracted at the boundary</div></div>
     <div class="arrow">⊕</div>
-    <div class="tile" style="text-align:center"><div class="lbl">far access</div><div class="val" style="font-size:1em">⌈ΔQ⌉₃</div><div class="sub">another owner</div></div>
+    <div class="tile" style="text-align:center"><div class="lbl">second site</div><div class="val" style="font-size:1em">⌈ΔQ⌉₃</div><div class="sub">another owner</div></div>
     <div class="arrow">≤</div>
     <div class="tile hl" style="text-align:center"><div class="lbl">the outcome needs</div><div class="val" style="font-size:1em">⌈ΔQ⌉ end to end</div><div class="sub">from the application's contour</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li><b>Horizontal.</b> Suppliers at the same layer: access provider plus core provider, or one silo's RAN beside another's core. Each gets a budget; if each stays inside, the whole does. Two parties with a bandwidth figure each have nothing to reconcile; two parties with a curve each do.</li>
+    <li><b>Horizontal.</b> Parties at the same layer: the fabric team, the interconnect team and the provider; in a telco, access provider plus core provider, or one silo's RAN beside another's core. Each gets a budget; if each stays inside, the whole does. Two parties with a bandwidth figure each have nothing to reconcile; two parties with a curve each do.</li>
     <li><b>Vertical.</b> Application outcome above, packet transport below. Aggregate many flows' requirements upward; extract one flow's share downward. Aggregation holds as long as the sharing is unbiased, which is the case for the randomness nature selected for.</li>
     <li>The same calculus runs in reverse: from measured hops to a predicted path, before anything is built or re-routed.</li>
+    <li>Page 4·11 shows the split measured: three segments of one path, each with its own figure.</li>
   </ul>
   <p class="src">Davies, Ofcom 2009, slides 8, 18–21 · PNSol workshop pp.7, 93, 131 · TR-452.1 §5.5</p>
 </section>
@@ -1172,7 +1203,7 @@
     <div class="step"><div class="n">WAN AND DCI</div><div class="t">Between sites, and to providers</div><div class="d">G dominates and is fixed. Suppliers at the boundaries. The one domain where a budget per segment and a contract at the boundary earn their keep.</div></div>
   </div>
   <ul class="notes">
-    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·12 give each domain its own kicker, measurement and lever.</li>
+    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·13 give each domain its own kicker, measurement and lever.</li>
     <li>Who carries the timing risk differs too. The backend is built non-blocking, to the vendor's reference design: provisioned to peak, so the risk is bought out with capacity. The frontend is shared and usually oversubscribed, so the risk sits with whoever designs it.</li>
   </ul>
   <p class="src">PNSol workshop p.129 (more than peak is the manufacturer's rule) · the backend reference-design point is the seat's own knowledge, not from the corpus</p>
@@ -1203,30 +1234,23 @@
   <p class="src">Haeri, Thompson, Davies et al., "Mind Your Outcomes", Computers 2022, §3.2 (all-to-finish) · PNSol workshop pp.110, 112–113</p>
 </section>
 
-<!-- ============ 4.9 FRONTEND ============ -->
+<!-- ============ frontend: the budgets (Faz, 5 Dec 2026) ============ -->
 <section data-views="full eng">
   <p class="kicker">4 · 10</p>
-  <h2>Frontend: elastic and inelastic flows on the same links</h2>
-  <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="card">
-      <div class="ct" style="margin:0 0 8px">Where the book applies directly</div>
-      <ul class="notes" style="margin:0">
-        <li><b>RPC and control traffic inside long-lived TCP sessions are inelastic.</b> TCP is being used for assured delivery there, not for rate adaptation. They need a bound, not a share.</li>
-        <li>Bulk transfers are elastic and need bounds in <b>both directions</b>: the acknowledgement path is where throughput dies.</li>
-        <li>Burst arrivals see far higher loss than spaced ones. NIC offload and large send batches turn random loss into <b>burst loss</b>; the retransmit timeout is the delay the job feels.</li>
-        <li><b>A share of a link is not a link.</b> Two parties share one in halves. A runs at 60 % while B is quiet. B claims its half, and A is at 120 % of what it now has. Load that was fine is overload, and the queue already there drains more slowly. Two tenants, or two classes, on one uplink or DCI behave the same way.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <div class="ct" style="margin:0 0 8px">What to measure, and the lever</div>
-      <ul class="notes" style="margin:0">
-        <li>Per class, per direction, the curve between the host and the service boundary. Varied sizes come for free here: control packets and full frames share the path.</li>
-        <li>Give the inelastic flows a cherished, urgent class and bound it. Give bulk an economy class with a deliberately weak contract so it can run hot without triggering upgrades.</li>
-        <li>Pre-contend at the ingress where the known contention points are, rather than discover them in the core.</li>
-      </ul>
-    </div>
+  <h2>Frontend: every path already has a budget</h2>
+  <p class="lead">The hard part is usually that nobody can say what "good" is. Here the application hands the budget over: a time, and how often it may be missed.</p>
+  <div class="tiles" style="grid-template-columns:repeat(5,1fr); gap:22px">
+    <div class="tile hl"><div class="lbl">checkpoint write</div><div class="sub">GPU server to storage. Each write inside its window. Measured in the lab on the next page.</div></div>
+    <div class="tile"><div class="lbl">shard arrival</div><div class="sub">Storage to the data loader. A late shard shows up as step time.</div></div>
+    <div class="tile"><div class="lbl">restart read</div><div class="sub">A job restarts and pulls its last checkpoint back. The tail of the curve is the restart time.</div></div>
+    <div class="tile"><div class="lbl">copy to the second site</div><div class="sub">Over the interconnects. The budget is how far behind the far copy may be.</div></div>
+    <div class="tile"><div class="lbl">the path out to the PE</div><div class="sub">The customer's path. The budget is whatever the contract says.</div></div>
   </div>
-  <p class="src">PNSol workshop pp.106–110, 113, 118, 130 · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
+  <ul class="notes" style="margin-top:16px">
+    <li>The method is the same for each. Measure delay through the path as a distribution. Take the share that misses its window. Split the misses into floor and queueing. The split names the lever.</li>
+    <li>Step time is where a frontend miss shows up. It is never the measurement.</li>
+  </ul>
+  <p class="src">Faz, from the frontend's own workloads</p>
 </section>
 
 <!-- ============ frontend, measured: which segment (home lab) ============ -->
@@ -1262,9 +1286,36 @@
   <p class="src">Home lab, 6 December 2026: taps on the two border routers, medians of 1,000 packets per run</p>
 </section>
 
-<!-- ============ 4.10 WAN ============ -->
+<!-- ============ 4.9 FRONTEND ============ -->
 <section data-views="full eng">
   <p class="kicker">4 · 12</p>
+  <h2>Frontend: elastic and inelastic flows on the same links</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Where the book applies directly</div>
+      <ul class="notes" style="margin:0">
+        <li><b>RPC and control traffic inside long-lived TCP sessions are inelastic.</b> TCP is being used for assured delivery there, not for rate adaptation. They need a bound, not a share.</li>
+        <li>Bulk transfers are elastic and need bounds in <b>both directions</b>: the acknowledgement path is where throughput dies.</li>
+        <li>Burst arrivals see far higher loss than spaced ones. NIC offload and large send batches turn random loss into <b>burst loss</b>; the retransmit timeout is the delay the job feels.</li>
+        <li><b>A share of a link is not a link.</b> Two parties share one in halves. A runs at 60 % while B is quiet. B claims its half, and A is at 120 % of what it now has. Load that was fine is overload, and the queue already there drains more slowly. Two tenants, or two classes, on one uplink or DCI behave the same way.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What to measure, and the lever</div>
+      <ul class="notes" style="margin:0">
+        <li>Per class, per direction, the curve between the host and the service boundary. Varied sizes come for free here: control packets and full frames share the path.</li>
+        <li>Give the inelastic flows a cherished, urgent class and bound it. Give bulk an economy class with a deliberately weak contract so it can run hot without triggering upgrades.</li>
+        <li>Pre-contend at the ingress where the known contention points are, rather than discover them in the core.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">PNSol workshop pp.106–110, 113, 118, 130 · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
+</section>
+
+
+<!-- ============ 4.10 WAN ============ -->
+<section data-views="full eng">
+  <p class="kicker">4 · 13</p>
   <h2>WAN and DCI: fixed G, and suppliers at the boundary</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
