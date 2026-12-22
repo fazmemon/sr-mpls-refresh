@@ -119,7 +119,7 @@
     <div class="step"><div class="n">RECOGNISE</div><div class="t">Gold, silver, bronze</div><div class="d">Then DiffServ. Then per-application latency budgets along the path. We have all built this.</div></div>
     <div class="step"><div class="n">THE KICKER</div><div class="t">It does not add up</div><div class="d">Per-hop numbers do not sum to what the job gets. That is where ΔQ comes from.</div></div>
     <div class="step"><div class="n">THE PROBLEMS</div><div class="t">What traditional QoS cannot see</div><div class="d">Averages, utilisation, bandwidth, the margins they force.</div></div>
-    <div class="step"><div class="n">THEN</div><div class="t">A demo, and the fix</div><div class="d">Our own fabric, one plot. Then chapters 2 to 4.</div></div>
+    <div class="step"><div class="n">THEN</div><div class="t">A demo, and the fix</div><div class="d">A fabric shaped like ours, one plot. Then chapters 2 to 4.</div></div>
   </div>
 </section>
 
@@ -246,27 +246,53 @@
         <li><b>Everything above the floor is waiting.</b> Behind other packets, in a queue, at a multiplexing point. That is the whole of the tail, and it is the only part we can change by scheduling.</li>
         <li>So the question for any slow step is one question: <b>how much of it is floor, and how much is queueing?</b> Chapter 2 names the parts G, S and V. Chapter 3 shows how to get them from timestamps.</li>
       </ul>
-      <p class="src">PNSol workshop pp.78–86 · TR-452.1 §5.2.1</p>
+      <p class="src">PNSol workshop pp.78–86 · TR-452.1 §5.2.1 · the same three-part split, per segment, in RFC 9318 §4.4.1</p>
     </div>
   </div>
 </section>
 
-<!-- ============ 1.5 DEMO PLACEHOLDER (work-side) ============ -->
+<!-- ============ DEMO, measured on the home lab (5-6 Dec 2026) ============ -->
 <section data-views="full exec eng">
   <p class="kicker">1 · 7</p>
-  <h2>Demo: what a path on our fabric looks like today</h2>
-  <p class="lead">Live, from our own measurement. The page is built where the fabric is.</p>
-  <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-    <div class="tile"><div class="lbl">what we show</div><div class="sub">One path, both directions. The counters say what they say. Beside them, the per-packet delay over the same minute.</div></div>
-    <div class="tile"><div class="lbl">what the room sees</div><div class="sub">A green dashboard and a tail that is not green.</div></div>
-    <div class="tile"><div class="lbl">if nothing moves</div><div class="sub">Write the predicted shift down before the change. Then a null result is one of three findings: the lever was wrong, the effect sits under the sample's noise at the tail, or the hops are filling together. Each is a result. We are selling knowing, not an improvement.</div></div>
+  <h2>Demo: the throughput graph was green, and no packet arrived in time</h2>
+  <div class="grid">
+    <div class="card chart">
+      <div class="ct">One path, measured twice under the same load. The budget: a checkpoint write must cross in 2 ms, 999 times in 1,000.</div>
+      <div id="p-demo" data-plot="demo"></div>
+      <div class="schematic">Measured on a lab fabric shaped like ours: 16 routers, 1,000 time-stamped packets per run, 5 and 6 December 2026. Lab numbers. The estate's own version of this page is built work-side.</div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li><b>Under load.</b> Throughput 992 Mbit/s on a 1 Gbit/s link: the graph is green. Median delay 14 ms. Inside the 2 ms budget: <b>0 packets of 1,000</b>, and 7 never arrived.</li>
+        <li><b>After one change.</b> The checkpoint traffic gets its own queue, served first. One classifier line. Median 0.46 ms. Inside the budget: <b>1,000 of 1,000</b>. The bulk traffic still gets 993 Mbit/s.</li>
+        <li><b>The same picture, twice.</b> That is how you know it improved.</li>
+        <li><b>If nothing moves.</b> Write the predicted shift down before the change. Then a null result is one of three findings: the lever was wrong, the effect sits under the sample's noise at the tail, or the hops are filling together. Each is a result. We are selling knowing, not an improvement.</li>
+      </ul>
+    </div>
   </div>
-  <p class="todo">demo page, built work-side</p>
+</section>
+
+<!-- ============ the same fault, four instruments (home lab) ============ -->
+<section data-views="full exec eng">
+  <p class="kicker">1 · 8</p>
+  <h2>The same fault, four instruments</h2>
+  <p class="lead">Before and after the fix on the page before. Each instrument tells the truth. Only one answers the question the customer asked.</p>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+    <div class="tile"><div class="lbl">throughput graph</div><div class="val" style="font-size:1.05em">993 → 993 Mbit/s</div><div class="sub">Green before, green after. It sees neither the fault nor the fix.</div></div>
+    <div class="tile"><div class="lbl">interface counters</div><div class="val" style="font-size:1.05em">100 % busy, both times</div><div class="sub">256 discards before, 284 after. "Busy" is not "late".</div></div>
+    <div class="tile"><div class="lbl">ping</div><div class="val" style="font-size:1.05em">14.3 → 14.2 ms</div><div class="sub">It sees the queue. It cannot say which packets, how many, or where. And it says the fix did not work.</div></div>
+    <div class="tile hl"><div class="lbl">ΔQ probe</div><div class="val" style="font-size:1.05em">0 → 1,000 of 1,000</div><div class="sub">Packets inside the 2 ms budget, before and after. And the segment the delay was on.</div></div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>Why ping misses the fix: its packets are not in the checkpoint class, so they still wait behind the bulk traffic while the checkpoints cross in half a millisecond. A dashboard built on ping stays red after the fix has worked.</li>
+    <li>That is a lab finding. Whether it holds on our fabric depends on how ICMP is classed there. The work-side page settles it with our own tools.</li>
+  </ul>
+  <p class="src">Home lab, 6 December 2026</p>
 </section>
 
 <!-- ============ 1.1 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 8</p>
+  <p class="kicker">1 · 9</p>
   <h2>A job only feels two things from the network</h2>
   <p class="lead">A collective across 512 GPUs, a storage read, a gRPC call. None of them can see a switch, a queue or an ECMP choice. They see their own packets arriving late, or not at all.</p>
   <div class="flow">
@@ -290,7 +316,7 @@
 
 <!-- ============ 1.2 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 9</p>
+  <p class="kicker">1 · 10</p>
   <h2>Late and lost are the same thing to the job</h2>
   <div class="grid">
     <div class="card chart">
@@ -332,7 +358,7 @@
 
 <!-- ============ 1.3 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 10</p>
+  <p class="kicker">1 · 11</p>
   <h2>Link utilisation does not tell us if the job is fine</h2>
   <div class="grid">
     <div class="card chart">
@@ -344,16 +370,16 @@
       <ul class="notes">
         <li>Our counters are sampled every 30 s to 5 minutes. A microburst lasts microseconds. The buffer fills and drops inside a single sample, and the sample says <b>40 %</b>.</li>
         <li>Scale of the gap: ten minutes on a gigabit link holds as many packets as <b>two years of cars on a three-lane motorway</b>. On 100G, multiply by a hundred. The motorway averages "quiet" and still jams every evening.</li>
-        <li>For an average to mean anything here you would need it over a few hundred microseconds. Nobody keeps that. The silicon can timestamp at that resolution; we do not read it.</li>
+        <li>For an average to mean anything on a gigabit link you would need one every 20 to 250 ms. Scaled to 100G that is every few hundred microseconds to a couple of milliseconds. Nobody keeps that. The silicon can timestamp at that resolution; we do not read it.</li>
       </ul>
-      <p class="src">TR-452.1 §4.2.2; scale comparison from PNSol's measurement course</p>
+      <p class="src">TR-452.1 §4.2.2; the scale comparison and the 20 to 250 ms figure from the PNSol workshop, p.69; the 100G scaling is arithmetic</p>
     </div>
   </div>
 </section>
 
 <!-- ============ 1.4 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 11</p>
+  <p class="kicker">1 · 12</p>
   <h2>The two cases every operator has met</h2>
   <p class="lead">Measured on a 1,300-site enterprise network over five days: link utilisation beside a direct voice-quality check on the same links. Swap "voice" for "collective" and it is our fabric.</p>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
@@ -376,7 +402,7 @@
 
 <!-- ============ 1.5 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 12</p>
+  <p class="kicker">1 · 13</p>
   <h2>"How much bandwidth do we need" has no answer on its own</h2>
   <div class="grid" style="grid-template-columns:1fr 1.35fr">
     <div>
@@ -401,7 +427,7 @@
 
 <!-- ============ 1.6 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 13</p>
+  <p class="kicker">1 · 14</p>
   <h2>So every team adds a margin, and the margins multiply</h2>
   <div class="grid">
     <div class="card chart">
@@ -421,7 +447,7 @@
 
 <!-- ============ 1.7 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 14</p>
+  <p class="kicker">1 · 15</p>
   <h2>We already watch the tail. The industry wrote it down.</h2>
   <p class="lead">In 2021 the Internet Architecture Board ran a workshop on measuring network quality. The operators and vendors in the room agreed on these.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -443,7 +469,7 @@
 
 <!-- ============ 1.8 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 15</p>
+  <p class="kicker">1 · 16</p>
   <h2>Idle latency is not the latency the job gets</h2>
   <div class="grid">
     <div class="card chart">
@@ -463,7 +489,7 @@
 
 <!-- ============ 1.14 OBJECTIONS ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 16</p>
+  <p class="kicker">1 · 17</p>
   <h2>Four objections, answered up front</h2>
   <div class="steps" style="grid-template-columns:repeat(2,1fr)">
     <div class="step"><div class="n">"A 2013 broadband consultancy's idea"</div><div class="t">Serious people are taking it seriously</div><div class="d">Two Broadband Forum standards, 2020 and 2022, edited with Spirent, chaired from Ericsson and ZTE. Vodafone and Domos co-authored the 2021 paper to the IAB workshop. Two PhD theses, Kent and CERN; peer-reviewed papers in 2020 and 2022. The maths is the SLO curve your team already draws, with loss added. So should we.</div></div>
@@ -475,7 +501,7 @@
 
 <!-- ============ 1.16 NEIGHBOURS ============ -->
 <section data-views="full exec eng">
-  <p class="kicker">1 · 17</p>
+  <p class="kicker">1 · 18</p>
   <h2>The other ways to add latency up, and where this one sits</h2>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
     <div class="step"><div class="n">Network calculus</div><div class="t">Worst-case bounds, composed by min-plus</div><div class="d">Arrival and service curves. Hard guarantees for time-sensitive and deterministic networking and avionics. Over-provisions by design, needs shaped sources, treats loss as failure. A stochastic variant exists, mostly in papers.</div></div>
@@ -491,7 +517,7 @@
 
 <!-- ============ 1.9 ============ -->
 <section data-views="full exec eng">
-  <p class="kicker">1 · 18</p>
+  <p class="kicker">1 · 19</p>
   <h2>What this deck proposes</h2>
   <p class="lead">Not the whole theory on day one. The working version: measure the floor, watch for what rises above it, match each rise to a known fix. The curves and the budgets come as the tooling matures.</p>
   <div class="steps">
@@ -561,10 +587,11 @@
       <ul class="notes">
         <li>A distribution built from a sample of packets, or the odds for the next one. Both views are the same object.</li>
         <li>For any time t, the curve gives the chance the packet has arrived by then. An ordinary curve climbs to 1, because eventually everything arrives. This one never does: it flattens at 0.985, and the missing 0.015 is the chance the packet <b>never arrives</b>. So loss is not a second metric beside delay. It is the gap at the top of the delay curve. A distribution with missing mass is called <b>improper</b>; that is all the odd name means.</li>
-        <li>It is the <b>odds</b> that matter, not the fate of any one packet. Queues are memoryless: a flow is owed nothing for the last drop.</li>
+        <li>It is the <b>odds</b> that matter, not the fate of any one packet. The network keeps no account: a flow is owed nothing for the last drop.</li>
+        <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss hurts more (page 4·6). So keep the time series beside the curve.</li>
         <li>Everything in the definition is <b>observable</b>, which is what lets it be measured, contracted and standardised.</li>
       </ul>
-      <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IETF 2021, §3</p>
+      <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IETF 2021, §3 · RFC 10084 §5.2 (what a distribution leaves out)</p>
     </div>
   </div>
 </section>
@@ -626,7 +653,7 @@
     <div>
       <ul class="notes">
         <li><b>Convolution is what happens to the curve when you add two random delays.</b> One hop delays a packet by about 6 µs, give or take; the next by about 9, give or take. The total is the first plus the second, but each is a spread, so the total is a spread too: every possible first delay combined with every possible second, weighted by how likely each pair is. That combining is the convolution, and its result is the path's curve. Written ΔQ<sub>A→Z</sub> = ΔQ<sub>A→B</sub> ⊕ ΔQ<sub>B→C</sub> ⊕ …; the loss multiplies through the same step.</li>
-        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·13.</li>
+        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·14.</li>
         <li>Composition is <b>stronger than abstraction</b>: it lets a requirement at the top be split into budgets at every hop and for every supplier, and it works the other way, from measured hops to a predicted path.</li>
         <li>This is the property bandwidth lacks, and the reason a bandwidth SLA breaks down across a supply chain.</li>
         <li><b>The prediction assumes the hops do not affect each other.</b> In a fabric they do: one collective fills the leaf queue and the spine queue at the same moment, and the real path is slower than the prediction. So measure both. The hops, to know which one to fix. The path end to end, to know whether the hops are telling the truth. If the path comes out worse than the prediction, the gap is the queues filling together.</li>
@@ -858,8 +885,9 @@
   <ul class="notes" style="margin-top:14px">
     <li>A fixed-size ping stream gives a <b>blob</b>, not a line. The spread of sizes is what makes G and S separable.</li>
     <li>Passive observation of live traffic works the same way, given sizes vary and the same packets are seen at each point.</li>
+    <li><b>These are access-line numbers</b>, for paths that take milliseconds. Inside a fabric a segment takes tens of microseconds (15 and 29 µs in the lab, page 4·11), so a 10 µs stamp is too coarse there. The standard says "10 microseconds or better"; in a fabric, use the hardware timestamps, a microsecond or finer.</li>
   </ul>
-  <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.2–5.4, requirements R-13 to R-34 · IETF 2021 §4.1</p>
+  <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IETF 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
 
 <!-- ============ 3.4 ============ -->
@@ -881,9 +909,31 @@
   <p class="src">IETF 2021 §4 · TR-452.1 §5.2 and §5.4</p>
 </section>
 
-<!-- ============ 3.5a reading the plot ============ -->
+<!-- ============ the six steps, run on the home lab ============ -->
 <section data-views="full eng">
   <p class="kicker">3 · 6</p>
+  <h2>The six steps, run on a lab fabric</h2>
+  <div class="grid">
+    <div class="card chart">
+      <div class="ct">Each dot is one packet: how long it took, against its size. Nothing else on the path. The line runs through the fastest packet of each size.</div>
+      <div id="p-gsvlab" data-plot="gsvlab"></div>
+      <div class="schematic">Measured, home lab, 6 December 2026: five sizes, random gaps, 2,000 packets, one in four drawn; two of those sit above the range shown. The long link was set to 100 Mbit/s so the slope shows. The dots sit about 0.2 ms above the line even with no load: the lab notes put that down to the virtual machine's timers.</div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li><b>G = 0.43 ms.</b> Where the line meets the axis. Distance and hops. Set by the design.</li>
+        <li><b>S = 81 ns per byte.</b> The slope. Turned back into a link speed it reads <b>98 Mbit/s</b>; the link was set to 100. Timestamps alone recovered the link rate.</li>
+        <li><b>V under load: 11.7 ms at the median</b>, 13.4 ms at the 95th percentile, and 173 of 2,000 lost. Measured against the same no-load line, because on a saturated path even the fastest packets have queued.</li>
+        <li>So the split on the page before is a real measurement, and it reads true: the two fixed parts come out as the design and the link rate that were set, and the rest is queueing.</li>
+      </ul>
+      <p class="src">Home lab, 6 December 2026 · method: TR-452.1 §5.2</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3.5a reading the plot ============ -->
+<section data-views="full eng">
+  <p class="kicker">3 · 7</p>
   <h2>Reading the plot: nine shapes, and the box each one opens</h2>
   <div class="shapes">
     <div class="shape"><svg viewBox="0 0 380 70" role="img" aria-label="A flat, tight band of delay"><line x1="6" y1="56" x2="374" y2="56" stroke="#CFC8BB"/><g fill="#5A554D" fill-opacity=".45"></g><g fill="#C05A35" fill-opacity=".95"><circle cx="8.2" cy="47.1" r="1.7"/><circle cx="13.5" cy="46.9" r="1.7"/><circle cx="19.0" cy="48.9" r="1.7"/><circle cx="23.2" cy="49.6" r="1.7"/><circle cx="29.7" cy="46.9" r="1.7"/><circle cx="29.8" cy="49.6" r="1.7"/><circle cx="33.6" cy="49.4" r="1.7"/><circle cx="34.6" cy="48.4" r="1.7"/><circle cx="34.7" cy="47.7" r="1.7"/><circle cx="39.7" cy="46.6" r="1.7"/><circle cx="40.8" cy="46.3" r="1.7"/><circle cx="41.0" cy="49.7" r="1.7"/><circle cx="42.3" cy="47.1" r="1.7"/><circle cx="44.5" cy="48.7" r="1.7"/><circle cx="44.8" cy="47.1" r="1.7"/><circle cx="50.4" cy="49.2" r="1.7"/><circle cx="50.9" cy="48.3" r="1.7"/><circle cx="55.7" cy="47.3" r="1.7"/><circle cx="64.1" cy="46.8" r="1.7"/><circle cx="65.3" cy="48.8" r="1.7"/><circle cx="72.7" cy="46.4" r="1.7"/><circle cx="74.5" cy="47.0" r="1.7"/><circle cx="75.2" cy="48.2" r="1.7"/><circle cx="77.2" cy="49.3" r="1.7"/><circle cx="77.4" cy="48.4" r="1.7"/><circle cx="84.3" cy="47.2" r="1.7"/><circle cx="84.7" cy="49.5" r="1.7"/><circle cx="85.5" cy="46.9" r="1.7"/><circle cx="85.6" cy="46.3" r="1.7"/><circle cx="91.6" cy="47.2" r="1.7"/><circle cx="96.1" cy="47.8" r="1.7"/><circle cx="96.5" cy="46.4" r="1.7"/><circle cx="97.7" cy="46.8" r="1.7"/><circle cx="102.0" cy="47.5" r="1.7"/><circle cx="106.2" cy="48.3" r="1.7"/><circle cx="106.2" cy="46.7" r="1.7"/><circle cx="109.3" cy="47.5" r="1.7"/><circle cx="113.2" cy="49.4" r="1.7"/><circle cx="115.9" cy="49.7" r="1.7"/><circle cx="118.4" cy="48.6" r="1.7"/><circle cx="118.7" cy="48.7" r="1.7"/><circle cx="122.8" cy="48.3" r="1.7"/><circle cx="127.7" cy="46.7" r="1.7"/><circle cx="129.1" cy="46.3" r="1.7"/><circle cx="143.3" cy="46.3" r="1.7"/><circle cx="148.7" cy="49.5" r="1.7"/><circle cx="151.5" cy="48.7" r="1.7"/><circle cx="152.7" cy="49.7" r="1.7"/><circle cx="153.7" cy="46.3" r="1.7"/><circle cx="161.2" cy="48.5" r="1.7"/><circle cx="168.4" cy="47.9" r="1.7"/><circle cx="170.9" cy="48.8" r="1.7"/><circle cx="172.7" cy="47.3" r="1.7"/><circle cx="173.0" cy="49.8" r="1.7"/><circle cx="174.5" cy="46.5" r="1.7"/><circle cx="176.9" cy="48.2" r="1.7"/><circle cx="177.5" cy="48.9" r="1.7"/><circle cx="179.1" cy="49.4" r="1.7"/><circle cx="184.1" cy="48.9" r="1.7"/><circle cx="189.9" cy="48.7" r="1.7"/><circle cx="192.9" cy="49.1" r="1.7"/><circle cx="194.3" cy="49.5" r="1.7"/><circle cx="197.0" cy="47.5" r="1.7"/><circle cx="200.3" cy="48.7" r="1.7"/><circle cx="211.6" cy="49.4" r="1.7"/><circle cx="211.8" cy="49.3" r="1.7"/><circle cx="217.1" cy="47.7" r="1.7"/><circle cx="220.1" cy="49.0" r="1.7"/><circle cx="221.8" cy="49.3" r="1.7"/><circle cx="226.9" cy="48.3" r="1.7"/><circle cx="232.1" cy="48.4" r="1.7"/><circle cx="237.1" cy="47.6" r="1.7"/><circle cx="237.3" cy="48.3" r="1.7"/><circle cx="241.1" cy="48.4" r="1.7"/><circle cx="241.6" cy="46.5" r="1.7"/><circle cx="242.3" cy="48.5" r="1.7"/><circle cx="246.0" cy="49.8" r="1.7"/><circle cx="249.1" cy="49.4" r="1.7"/><circle cx="260.4" cy="48.8" r="1.7"/><circle cx="265.6" cy="47.6" r="1.7"/><circle cx="274.4" cy="48.8" r="1.7"/><circle cx="283.9" cy="48.3" r="1.7"/><circle cx="286.9" cy="47.8" r="1.7"/><circle cx="289.3" cy="49.2" r="1.7"/><circle cx="291.4" cy="46.5" r="1.7"/><circle cx="296.6" cy="48.9" r="1.7"/><circle cx="298.1" cy="46.3" r="1.7"/><circle cx="300.4" cy="48.4" r="1.7"/><circle cx="302.7" cy="47.9" r="1.7"/><circle cx="305.7" cy="47.0" r="1.7"/><circle cx="313.8" cy="48.7" r="1.7"/><circle cx="314.6" cy="48.0" r="1.7"/><circle cx="316.2" cy="48.4" r="1.7"/><circle cx="316.4" cy="49.5" r="1.7"/><circle cx="319.0" cy="47.1" r="1.7"/><circle cx="323.4" cy="46.2" r="1.7"/><circle cx="330.1" cy="47.3" r="1.7"/><circle cx="338.7" cy="48.6" r="1.7"/><circle cx="339.3" cy="46.9" r="1.7"/><circle cx="344.4" cy="46.8" r="1.7"/><circle cx="356.7" cy="49.5" r="1.7"/><circle cx="357.1" cy="48.6" r="1.7"/><circle cx="358.9" cy="47.8" r="1.7"/><circle cx="359.2" cy="49.4" r="1.7"/><circle cx="361.4" cy="47.4" r="1.7"/><circle cx="364.9" cy="48.6" r="1.7"/><circle cx="365.5" cy="46.9" r="1.7"/><circle cx="368.1" cy="47.8" r="1.7"/><circle cx="370.4" cy="49.1" r="1.7"/><circle cx="371.1" cy="49.5" r="1.7"/></g><text x="374" y="67" text-anchor="end" font-size="10" fill="#8A8378">time →</text></svg><div class="nm">A flat, tight band</div><div class="d">The floor. Read every other shape against it. Flat but too high is design: hops, proxies, distance. No queue setting moves it.</div></div>
@@ -899,13 +949,13 @@
   <ul class="notes" style="margin-top:10px">
     <li>Scale, from Microsoft's RoCE testbed: p99 of 50 µs quiet and 400 µs under load, p99.9 of 80 and 800 µs. The TCP class beside it did not move. So the probe rides in the RoCE class and varies its source port to cover the paths, or it measures a different network.</li>
   </ul>
-  <div class="schematic">Sketches, not measurements: delay per packet, one class, one direction. Shapes after PNSol's published access-network examples. Fabric causes from the two RoCE papers; the inference and VXLAN readings are the seat's own knowledge. The demo on 1·7 replaces these with ours.</div>
+  <div class="schematic">Sketches, not measurements: delay per packet, one class, one direction. Shapes after PNSol's published access-network examples. Fabric causes from the two RoCE papers; the inference and VXLAN readings are the seat's own knowledge. The estate's own plots replace these.</div>
   <p class="src">PNSol measurement data in "Stationarity is the new speed" (2017), slides 10–31, 39–40 · TR-452.1 §6.2 · Guo et al., "RDMA over Commodity Ethernet at Scale", SIGCOMM 2016, §2, §4.1, §5.2–5.4, §6.2 · Zhu et al., "Congestion Control for Large-Scale RDMA Deployments", SIGCOMM 2015, §2.2</p>
 </section>
 
 <!-- ============ 3.5 ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 7</p>
+  <p class="kicker">3 · 8</p>
   <h2>Configuring to the contracts</h2>
   <p class="lead">Once the QTAs through an element are known, the scheduling it needs can be computed. Contracts compose horizontally along the path and vertically at a multiplexing point, so this scales.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -933,7 +983,7 @@
 
 <!-- ============ 3.6 ============ -->
 <section data-views="full">
-  <p class="kicker">3 · 8</p>
+  <p class="kicker">3 · 9</p>
   <h2>A worked contract: three toll-quality voice lines over one DSL line</h2>
   <div class="grid" style="grid-template-columns:1.2fr 1fr">
     <div class="card">
@@ -1122,7 +1172,7 @@
     <div class="step"><div class="n">WAN AND DCI</div><div class="t">Between sites, and to providers</div><div class="d">G dominates and is fixed. Suppliers at the boundaries. The one domain where a budget per segment and a contract at the boundary earn their keep.</div></div>
   </div>
   <ul class="notes">
-    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·11 give each domain its own kicker, measurement and lever.</li>
+    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·12 give each domain its own kicker, measurement and lever.</li>
     <li>Who carries the timing risk differs too. The backend is built non-blocking, to the vendor's reference design: provisioned to peak, so the risk is bought out with capacity. The frontend is shared and usually oversubscribed, so the risk sits with whoever designs it.</li>
   </ul>
   <p class="src">PNSol workshop p.129 (more than peak is the manufacturer's rule) · the backend reference-design point is the seat's own knowledge, not from the corpus</p>
@@ -1179,9 +1229,42 @@
   <p class="src">PNSol workshop pp.106–110, 113, 118, 130 · PNSol, Wales public-sector broadband (PSBA) contention-management case (2015)</p>
 </section>
 
-<!-- ============ 4.10 WAN ============ -->
+<!-- ============ frontend, measured: which segment (home lab) ============ -->
 <section data-views="full eng">
   <p class="kicker">4 · 11</p>
+  <h2>Frontend, measured: which segment is slow</h2>
+  <p class="lead">The same probe packets, time-stamped twice more on the way: leaving the first site's border, and arriving at the second's. Three segments, one subtraction each.</p>
+  <div class="card">
+    <div class="ct" style="margin:0 0 8px">Run 1 · under load, one queue on the long link · typical delay per segment</div>
+    <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr">
+      <div class="tile" style="text-align:center"><div class="lbl">first site</div><div class="val" style="font-size:1.1em">29 µs</div></div>
+      <div class="arrow">→</div>
+      <div class="tile hl" style="text-align:center"><div class="lbl">core, between the sites</div><div class="val" style="font-size:1.1em">13.7 ms</div></div>
+      <div class="arrow">→</div>
+      <div class="tile" style="text-align:center"><div class="lbl">second site</div><div class="val" style="font-size:1.1em">15 µs</div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="ct" style="margin:0 0 8px">Run 2 · the queue fixed, and a fault planted on one hop in the second site</div>
+    <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr">
+      <div class="tile" style="text-align:center"><div class="lbl">first site</div><div class="val" style="font-size:1.1em">28 µs</div></div>
+      <div class="arrow">→</div>
+      <div class="tile" style="text-align:center"><div class="lbl">core, between the sites</div><div class="val" style="font-size:1.1em">0.42 ms</div></div>
+      <div class="arrow">→</div>
+      <div class="tile hl" style="text-align:center"><div class="lbl">second site</div><div class="val" style="font-size:1.1em">3.1 ms</div><div class="sub">and 13 of 1,000 lost</div></div>
+    </div>
+  </div>
+  <ul class="notes" style="margin-top:14px">
+    <li>The segment that grows is the poor point: the core in the first run, the second site in the second, with its loss on the same measurement. Nobody visited a site or read a counter.</li>
+    <li>This is page 3·1 at work. A path inside its budget end to end needs no search. One that is not is halved by each added tap.</li>
+    <li>The path is a frontend one: a checkpoint write from a GPU server to storage across the core. Same probe, two more listeners.</li>
+  </ul>
+  <p class="src">Home lab, 6 December 2026: taps on the two border routers, medians of 1,000 packets per run</p>
+</section>
+
+<!-- ============ 4.10 WAN ============ -->
+<section data-views="full eng">
+  <p class="kicker">4 · 12</p>
   <h2>WAN and DCI: fixed G, and suppliers at the boundary</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -1368,6 +1451,32 @@
         { x: dx, y: dy, type: 'scatter', mode: 'lines', name: 'delivered', line: { color: C.blue, width: 2.5 }, hovertemplate: '%{y:.1%} within %{x:.1f} s<extra>delivered</extra>' },
       ], base(760, 330, { xaxis: ax({ title: { text: 'seconds to complete', font: { color: C.muted } }, range: [0, 20] }), yaxis: ax({ title: { text: 'fraction of outcomes', font: { color: C.muted } }, range: [0, 1.04], tickformat: '.0%' }), hovermode: 'x unified',
         annotations: [{ x: 6.2, y: 0.5, ax: -70, ay: 0, text: 'slack', showarrow: true, arrowhead: 0, arrowcolor: C.ink2, font: { color: C.ink2, size: 13 } }] }), cfg);
+    },
+  });
+
+  // lab charts: measured on the home lab, 5-6 Dec 2026 (board/dq_lab/runs: loaded.csv, loaded_after.csv, gsv.csv)
+  const LAB = {"load":{"x":[10.74,11.009,11.185,11.336,11.449,11.53,11.664,11.735,11.875,11.972,12.037,12.096,12.152,12.214,12.3,12.365,12.39,12.483,12.537,12.566,12.617,12.672,12.729,12.768,12.798,12.846,12.932,12.987,13.029,13.053,13.083,13.123,13.145,13.188,13.206,13.228,13.251,13.295,13.316,13.349,13.381,13.402,13.435,13.463,13.482,13.518,13.558,13.59,13.624,13.668,13.693,13.735,13.754,13.782,13.797,13.824,13.848,13.875,13.897,13.917,13.951,13.986,14.0,14.02,14.041,14.059,14.083,14.102,14.135,14.158,14.169,14.179,14.203,14.214,14.234,14.262,14.276,14.299,14.327,14.341,14.352,14.368,14.391,14.398,14.407,14.421,14.452,14.478,14.493,14.508,14.527,14.541,14.555,14.573,14.588,14.599,14.615,14.627,14.636,14.653,14.663,14.678,14.692,14.712,14.729,14.74,14.76,14.778,14.808,14.815,14.831,14.841,14.856,14.881,14.899,14.905,14.928,14.953,14.97,14.996,15.022,15.066,15.102,15.153,15.214,15.224],"y":[0.001,0.008,0.016,0.024,0.032,0.04,0.048,0.056,0.064,0.072,0.08,0.088,0.096,0.104,0.112,0.12,0.128,0.136,0.144,0.152,0.16,0.168,0.176,0.184,0.192,0.2,0.208,0.216,0.224,0.232,0.24,0.248,0.256,0.264,0.272,0.28,0.288,0.296,0.304,0.312,0.32,0.328,0.336,0.344,0.352,0.36,0.368,0.376,0.384,0.392,0.4,0.408,0.416,0.424,0.432,0.44,0.448,0.456,0.464,0.472,0.48,0.488,0.496,0.504,0.512,0.52,0.528,0.536,0.544,0.552,0.56,0.568,0.576,0.584,0.592,0.6,0.608,0.616,0.624,0.632,0.64,0.648,0.656,0.664,0.672,0.68,0.688,0.696,0.704,0.712,0.72,0.728,0.736,0.744,0.752,0.76,0.768,0.776,0.784,0.792,0.8,0.808,0.816,0.824,0.832,0.84,0.848,0.856,0.864,0.872,0.88,0.888,0.896,0.904,0.912,0.92,0.928,0.936,0.944,0.952,0.96,0.968,0.976,0.984,0.992,0.993],"sent":1000,"recv":993},"after":{"x":[0.421,0.426,0.429,0.43,0.43,0.431,0.432,0.432,0.432,0.433,0.434,0.434,0.435,0.435,0.436,0.437,0.437,0.438,0.438,0.439,0.439,0.44,0.44,0.441,0.441,0.441,0.442,0.442,0.443,0.443,0.443,0.444,0.444,0.444,0.445,0.445,0.446,0.446,0.447,0.447,0.447,0.448,0.448,0.449,0.449,0.45,0.45,0.45,0.451,0.451,0.452,0.453,0.453,0.454,0.454,0.455,0.455,0.456,0.456,0.456,0.457,0.458,0.459,0.459,0.46,0.461,0.461,0.461,0.462,0.462,0.462,0.463,0.463,0.464,0.465,0.465,0.466,0.466,0.467,0.468,0.469,0.469,0.47,0.471,0.472,0.472,0.473,0.474,0.475,0.475,0.476,0.478,0.479,0.479,0.48,0.481,0.482,0.482,0.483,0.484,0.484,0.485,0.485,0.487,0.487,0.487,0.489,0.49,0.49,0.491,0.493,0.494,0.496,0.497,0.499,0.502,0.504,0.507,0.51,0.512,0.518,0.527,0.533,0.54,0.544,0.559],"y":[0.001,0.008,0.016,0.024,0.032,0.04,0.048,0.056,0.064,0.072,0.08,0.088,0.096,0.104,0.112,0.12,0.128,0.136,0.144,0.152,0.16,0.168,0.176,0.184,0.192,0.2,0.208,0.216,0.224,0.232,0.24,0.248,0.256,0.264,0.272,0.28,0.288,0.296,0.304,0.312,0.32,0.328,0.336,0.344,0.352,0.36,0.368,0.376,0.384,0.392,0.4,0.408,0.416,0.424,0.432,0.44,0.448,0.456,0.464,0.472,0.48,0.488,0.496,0.504,0.512,0.52,0.528,0.536,0.544,0.552,0.56,0.568,0.576,0.584,0.592,0.6,0.608,0.616,0.624,0.632,0.64,0.648,0.656,0.664,0.672,0.68,0.688,0.696,0.704,0.712,0.72,0.728,0.736,0.744,0.752,0.76,0.768,0.776,0.784,0.792,0.8,0.808,0.816,0.824,0.832,0.84,0.848,0.856,0.864,0.872,0.88,0.888,0.896,0.904,0.912,0.92,0.928,0.936,0.944,0.952,0.96,0.968,0.976,0.984,0.992,1.0],"sent":1000,"recv":1000},"gsv":{"x":[64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,64,1400,1000,500,200,200,500,1000,1400],"y":[728.7,761.3,762.3,703.9,460.4,726.2,679.2,763.6,696.2,464.2,647.6,780.5,775.0,705.6,666.5,656.2,807.1,645.6,474.2,641.6,657.4,807.0,766.8,639.4,670.6,522.1,789.8,766.2,702.2,665.2,545.9,769.7,768.0,710.6,674.6,529.7,645.0,769.9,550.2,672.9,653.2,742.9,739.2,704.1,654.1,731.1,614.0,575.6,689.9,652.7,537.6,749.6,764.6,698.2,660.1,775.7,812.6,756.5,707.2,658.0,642.2,801.3,773.2,702.7,663.8,755.8,814.2,626.8,706.6,663.5,644.3,811.3,758.7,697.2,672.0,655.9,816.6,763.1,708.2,667.7,656.9,820.2,766.9,848.6,651.9,655.0,819.3,766.5,710.0,673.0,653.1,821.1,751.3,704.3,671.1,486.5,715.8,614.5,709.4,671.4,645.1,820.0,756.9,610.4,665.5,651.2,771.3,692.2,493.4,603.9,708.9,815.2,759.0,689.2,659.3,640.6,799.6,559.6,742.1,658.1,677.5,814.2,579.0,706.9,666.9,665.8,712.7,775.8,711.6,676.0,651.2,726.9,750.2,518.0,664.2,644.6,805.3,777.2,694.8,545.1,656.2,760.3,764.5,699.6,662.1,497.7,823.0,760.1,709.7,674.0,600.8,812.2,766.9,717.5,672.5,647.3,819.1,771.7,619.7,460.0,652.2,774.9,723.1,612.3,666.1,604.9,822.5,761.4,490.7,502.0,647.2,667.6,983.4,501.5,664.9,442.7,821.6,695.2,677.4,677.7,653.5,581.7,773.5,710.2,672.7,810.5,817.4,764.1,705.0,676.5,582.3,805.0,809.7,543.7,630.7,660.5,810.0,761.7,700.4,662.8,653.5,816.0,768.8,701.3,662.4,590.8,613.5,770.6,654.1,614.1,657.3,837.0,769.7,711.1,663.3,577.1,763.8,773.8,715.5,669.7,646.4,798.2,764.4,699.3,673.2,651.8,816.6,750.4,659.1,671.5,659.6,810.4,762.0,1502.2,515.0,656.0,809.5,752.3,537.8,642.9,646.8,751.9,750.1,656.1,656.2,592.3,724.5,574.9,696.8,657.5,642.7,805.2,525.7,926.9,608.9,642.8,612.5,746.8,657.6,667.4,429.2,757.7,634.6,694.2,507.8,642.8,807.0,588.8,696.9,548.3,801.5,806.2,751.9,675.2,629.5,635.0,616.6,713.7,535.6,655.1,803.0,774.0,799.2,692.6,619.5,643.7,805.5,743.1,507.2,689.7,641.8,807.1,755.0,693.8,661.6,450.5,781.0,756.1,765.8,656.5,644.1,806.6,756.7,695.2,640.0,818.4,794.2,762.5,694.7,767.0,642.5,803.1,752.0,654.6,659.7,643.4,807.7,752.4,658.1,795.8,641.5,803.0,755.4,592.0,655.5,641.2,597.2,757.4,694.1,659.0,797.2,736.3,695.5,695.8,661.7,643.0,810.4,568.4,694.7,661.0,533.3,796.5,761.0,697.5,662.9,838.0,806.5,760.4,684.7,856.1,565.7,758.0,715.7,576.9,655.1,802.7,802.8,757.8,701.9,658.5,643.8,802.7,759.0,638.0,656.2,643.2,806.0,567.5,640.5,668.8,747.2,772.8,690.5,616.2,654.4,637.6,749.2,700.2,659.4,637.6,1024.8,702.2,585.8,692.7,637.5,602.8,803.8,756.5,694.0,664.6,470.1,807.5,787.1,692.2,661.6,438.8,705.5,761.3,692.8,648.2,638.1,800.6,795.3,695.4,855.4,651.4,755.6,691.4,525.0,665.1,647.4,763.4,759.3,704.2,518.6,643.9,747.0,924.9,703.2,607.0,643.2,560.9,756.1,720.9,636.2,619.3,793.5,641.5,696.5,634.0,647.8,801.7,752.1,651.2,662.7,519.4,806.1,609.1,700.0,768.3,635.6,623.0,665.5,691.0,658.7,636.5,795.2,739.8,481.1,662.6,796.0,804.0,729.2,696.9,503.5,642.5,634.0,683.0,692.8,661.2,650.4,622.5,520.6,701.5,506.9,537.2,581.1,752.4,692.6,664.7,658.4,711.3,758.5,663.3,658.9,639.1,805.0,756.9,692.1,656.9,639.5,804.0,756.5,496.8,585.7,521.1,681.6,756.2,695.0,657.9,647.1,804.6,760.4,693.7,637.5,650.2,809.6,756.0,689.0,675.6,446.0,470.5,507.3,541.2],"n":504,"above1000":2,"above_all":9}};
+  Object.assign(plots, {
+    demo(el) {
+      const cdf = (d, name, color) => ({ x: d.x, y: d.y, type: 'scatter', mode: 'lines', name, line: { color, width: 3, shape: 'hv' }, hovertemplate: '%{y:.1%} arrived within %{x:.2f} ms<extra>' + name + '</extra>' });
+      Plotly.newPlot(el, [
+        cdf(LAB.after, 'after one change', C.blue),
+        cdf(LAB.load, 'under load', C.accent),
+        { x: [2, 2], y: [0, 1.02], type: 'scatter', mode: 'lines', name: 'the budget: 2 ms', line: { color: C.ink2, width: 1.5, dash: 'dash' }, hoverinfo: 'skip' },
+        { x: [0.75, 6.2], y: [0.9, 0.9], type: 'scatter', mode: 'text', text: ['1,000 of 1,000 inside', '0 inside; 7 never arrived'], textfont: { color: C.ink2, size: 12 }, showlegend: false, hoverinfo: 'skip' },
+      ], base(760, 340, { xaxis: ax({ type: 'log', title: { text: 'one-way delay, milliseconds (log scale)', font: { color: C.muted } }, range: [Math.log10(0.3), Math.log10(25)], tickvals: [0.5, 1, 2, 5, 10, 20], ticktext: ['0.5', '1', '2', '5', '10', '20'] }), yaxis: ax({ title: { text: 'share of packets arrived', font: { color: C.muted } }, range: [0, 1.06], tickformat: '.0%' }) }), cfg);
+    },
+    gsvlab(el) {
+      const G = 427.4, S = 0.0813; // microseconds, and microseconds per byte: least-squares line through the per-size minima of gsv.csv
+      Plotly.newPlot(el, [
+        { x: LAB.gsv.x, y: LAB.gsv.y, type: 'scatter', mode: 'markers', name: 'packets, no load', marker: { color: C.blue, size: 6, opacity: 0.45 }, hovertemplate: '%{y:.0f} µs, %{x} bytes<extra></extra>' },
+        { x: [0, 1450], y: [G, G + S * 1450], type: 'scatter', mode: 'lines', name: 'fit through the minima: G + S × size', line: { color: C.accent, width: 2.5 }, hoverinfo: 'skip' },
+      ], base(760, 330, { xaxis: ax({ title: { text: 'packet size, bytes', font: { color: C.muted } }, range: [0, 1500] }), yaxis: ax({ title: { text: 'one-way delay, microseconds', font: { color: C.muted } }, range: [380, 1000] }),
+        annotations: [
+          { x: 30, y: G, text: 'G ≈ 0.43 ms', showarrow: false, xanchor: 'left', yshift: -13, font: { color: C.ink2, size: 12 } },
+          { x: 1400, y: G + S * 1400, text: 'slope S ≈ 81 ns per byte', showarrow: false, xanchor: 'right', yshift: -15, font: { color: C.ink2, size: 12 } },
+          { x: 750, y: 930, text: 'above the line: V', showarrow: false, font: { color: C.ink2, size: 12 } },
+        ] }), cfg);
     },
   });
 </script>
