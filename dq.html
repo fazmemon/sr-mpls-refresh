@@ -259,14 +259,14 @@
     <div class="card chart">
       <div class="ct">One path, measured twice under the same load. The budget: a checkpoint write must cross in 2 ms, 999 times in 1,000.</div>
       <div id="p-demo" data-plot="demo"></div>
-      <div class="schematic">Measured on a lab fabric shaped like ours: 16 routers, 1,000 time-stamped packets per run, 5 and 6 December 2026. Lab numbers. The estate's own version of this page is built work-side.</div>
+      <div class="schematic">Measured on a lab fabric shaped like ours, 5 and 6 December 2026: 12 software routers and 4 hosts in containers on one virtual machine, one clock, 1,000 time-stamped probe packets per run standing in for checkpoint writes. Lab numbers. The estate's own version of this page is built work-side.</div>
     </div>
     <div>
       <ul class="notes">
         <li><b>Under load.</b> Throughput 992 Mbit/s on a 1 Gbit/s link: the graph is green. Median delay 14 ms. Inside the 2 ms budget: <b>0 packets of 1,000</b>, and 7 never arrived.</li>
-        <li><b>After one change.</b> The checkpoint traffic gets its own queue, served first. One classifier line. Median 0.46 ms. Inside the budget: <b>1,000 of 1,000</b>. The bulk traffic still gets 993 Mbit/s.</li>
-        <li><b>The same picture, twice.</b> That is how you know it improved.</li>
-        <li><b>If nothing moves.</b> Write the predicted shift down before the change. Then a null result is one of three findings: the lever was wrong, the effect sits under the sample's noise at the tail, or the hops are filling together. Each is a result. We are selling knowing, not an improvement.</li>
+        <li><b>After one change.</b> The checkpoint traffic gets its own queue, served first: a priority class and one filter line. Median 0.46 ms. Inside the budget: <b>1,000 of 1,000</b>. The bulk traffic still gets 993 Mbit/s.</li>
+        <li><b>The same picture, twice.</b> That is how you know it improved: for this stream, in these two runs.</li>
+        <li><b>If nothing moves.</b> Write the predicted shift down before the change. Then a null result still says something: the lever was wrong, or the effect sits under the sample's noise at the tail, or the hops are filling together. Each is a result. We are selling knowing, not an improvement.</li>
       </ul>
     </div>
   </div>
@@ -279,15 +279,15 @@
   <p class="lead">Before and after the fix on the page before. Each instrument tells the truth. Only one answers the question the customer asked.</p>
   <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
     <div class="tile"><div class="lbl">throughput graph</div><div class="val" style="font-size:1.05em">993 → 993 Mbit/s</div><div class="sub">Green before, green after. It sees neither the fault nor the fix.</div></div>
-    <div class="tile"><div class="lbl">interface counters</div><div class="val" style="font-size:1.05em">100 % busy, both times</div><div class="sub">256 discards before, 284 after. "Busy" is not "late".</div></div>
-    <div class="tile"><div class="lbl">ping</div><div class="val" style="font-size:1.05em">14.3 → 14.2 ms</div><div class="sub">It sees the queue. It cannot say which packets, how many, or where. And it says the fix did not work.</div></div>
+    <div class="tile"><div class="lbl">interface counters</div><div class="val" style="font-size:1.05em">link full, both times</div><div class="sub">100.6 % reported in both windows. 256 discards before, 284 after. "Busy" is not "late".</div></div>
+    <div class="tile"><div class="lbl">ping</div><div class="val" style="font-size:1.05em">14.3 → 14.2 ms</div><div class="sub">It sees the queue. It cannot say which of the job's packets, how many, or where. And it barely moves after the fix.</div></div>
     <div class="tile hl"><div class="lbl">ΔQ probe</div><div class="val" style="font-size:1.05em">0 → 1,000 of 1,000</div><div class="sub">Packets inside the 2 ms budget, before and after. And the segment the delay was on.</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>Why ping misses the fix: its packets are not in the checkpoint class, so they still wait behind the bulk traffic while the checkpoints cross in half a millisecond. A dashboard built on ping stays red after the fix has worked.</li>
+    <li>Why ping misses the fix: in this lab ping was sent unmarked, and the fix serves first only the packets marked for the checkpoint class. So ping still waits behind the bulk traffic while the checkpoint probes cross in half a millisecond. A dashboard built on ping would stay red after the fix has worked.</li>
     <li>That is a lab finding. Whether it holds on our fabric depends on how ICMP is classed there. The work-side page settles it with our own tools.</li>
   </ul>
-  <p class="src">Home lab, 6 December 2026</p>
+  <p class="src">Home lab (software routers in containers on one virtual machine, one clock, synthetic probe packets), 6 December 2026 · the three traditional instruments were read in their own pair of runs, the probe figures are from the runs on the page before</p>
 </section>
 
 <!-- ============ 1.1 ============ -->
@@ -370,7 +370,7 @@
       <ul class="notes">
         <li>Our counters are sampled every 30 s to 5 minutes. A microburst lasts microseconds. The buffer fills and drops inside a single sample, and the sample says <b>40 %</b>.</li>
         <li>Scale of the gap: ten minutes on a gigabit link holds as many packets as <b>two years of cars on a three-lane motorway</b>. On 100G, multiply by a hundred. The motorway averages "quiet" and still jams every evening.</li>
-        <li>For an average to mean anything on a gigabit link you would need one every 20 to 250 ms. Scaled to 100G that is every few hundred microseconds to a couple of milliseconds. Nobody keeps that. The silicon can timestamp at that resolution; we do not read it.</li>
+        <li>For an average to mean anything on a gigabit link you would need one every 20 to 250 ms. Scaled to 100G that is every 0.2 to 2.5 ms. Almost nobody keeps that. The silicon can timestamp at that resolution; we do not read it.</li>
       </ul>
       <p class="src">TR-452.1 §4.2.2; the scale comparison and the 20 to 250 ms figure from the PNSol workshop, p.69; the 100G scaling is arithmetic</p>
     </div>
@@ -588,7 +588,7 @@
         <li>A distribution built from a sample of packets, or the odds for the next one. Both views are the same object.</li>
         <li>For any time t, the curve gives the chance the packet has arrived by then. An ordinary curve climbs to 1, because eventually everything arrives. This one never does: it flattens at 0.985, and the missing 0.015 is the chance the packet <b>never arrives</b>. So loss is not a second metric beside delay. It is the gap at the top of the delay curve. A distribution with missing mass is called <b>improper</b>; that is all the odd name means.</li>
         <li>It is the <b>odds</b> that matter, not the fate of any one packet. The network keeps no account: a flow is owed nothing for the last drop.</li>
-        <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss hurts more (page 4·6). So keep the time series beside the curve.</li>
+        <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss can hurt more (page 4·6). So keep the time series beside the curve.</li>
         <li>Everything in the definition is <b>observable</b>, which is what lets it be measured, contracted and standardised.</li>
       </ul>
       <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IETF 2021, §3 · RFC 10084 §5.2 (what a distribution leaves out)</p>
@@ -626,7 +626,7 @@
         <li>Take a fixed set of packets holding a fixed amount of data. The time to send them all is the same <b>whatever order</b> you send them in. Total delay is conserved.</li>
         <li>You can reduce total delay by <b>deliberately losing</b> some packets. That trades delay for loss. The attenuation is conserved.</li>
         <li>So <b>no scheduling algorithm "does work"</b>. It apportions impairment. Its worth is judged by outcomes across the flows, never at the queue.</li>
-        <li>The lab shows it. On page 1·7 the checkpoint class went from 14 ms to 0.46 ms. That delay did not vanish: the bulk flows now wait in its place. The checkpoint stream is about a thousandth of the link, so the bulk's share of the cost is too small to see in its throughput, 992 then 993 Mbit/s.</li>
+        <li>The lab shows the trade. On page 1·7 the checkpoint class went from 14 ms to 0.46 ms because it is now served first; the bulk flows wait behind it instead. The lab did not measure what that cost the bulk traffic: its throughput read 992 then 993 Mbit/s, and the checkpoint stream is about a thousandth of the link.</li>
       </ul>
     </div>
     <div class="card">
@@ -707,7 +707,7 @@
         <li>Before the telegraph, distance ruled. Then for a century every improvement was a smaller <b>S</b>: a 32 kbaud modem was twice as good as 16.</li>
         <li>Now G has started to <b>rise</b> with more complex architectures, and V has come to <b>dominate S</b>. An 8 Mbit/s line may be far less than twice as good as a 4 Mbit/s one.</li>
         <li>As S shrinks, G and V are what is left, the same way Amdahl's law limits a parallel speed-up. Buying link rate has diminishing returns; managing V does not.</li>
-        <li>Inside a 100G fabric S is 0.08 ns per byte: a 9,000-byte frame clocks out in 0.72 µs. There is almost nothing left to buy from link rate. What the job feels is V.</li>
+        <li>Inside a 100G fabric S is 0.08 ns per byte: a 9,000-byte frame clocks out in 0.72 µs per link. Link rate has little left to give there; the time that varies is queueing.</li>
       </ul>
       <p class="src">PNSol workshop p.90 (their assumptions stated there) and p.86 · the 100G figure is arithmetic</p>
     </div>
@@ -888,7 +888,7 @@
   <ul class="notes" style="margin-top:14px">
     <li>A fixed-size ping stream gives a <b>blob</b>, not a line. The spread of sizes is what makes G and S separable.</li>
     <li>Passive observation of live traffic works the same way, given sizes vary and the same packets are seen at each point.</li>
-    <li><b>These are access-line numbers</b>, for paths that take milliseconds. Inside a fabric a segment takes tens of microseconds (15 and 29 µs in the lab, page 4·11), so a 10 µs stamp is too coarse there. The standard says "10 microseconds or better"; in a fabric, use the hardware timestamps, a microsecond or finer.</li>
+    <li><b>These are access-line numbers</b>, for paths that take milliseconds. Inside a fabric a segment takes tens of microseconds (15 and 29 µs in the lab, page 4·11), and a 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
   </ul>
   <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IETF 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
@@ -918,18 +918,18 @@
   <h2>The six steps, run on a lab fabric</h2>
   <div class="grid">
     <div class="card chart">
-      <div class="ct">Each dot is one packet: how long it took, against its size. Nothing else on the path. The line runs through the fastest packet of each size.</div>
+      <div class="ct">Each dot is one packet: how long it took, against its size. Nothing else on the path. The line is the least-squares fit to the fastest packet of each size.</div>
       <div id="p-gsvlab" data-plot="gsvlab"></div>
-      <div class="schematic">Measured, home lab, 6 December 2026: five sizes, random gaps, 2,000 packets, one in four drawn; two of those sit above the range shown. The long link was set to 100 Mbit/s so the slope shows. The dots sit about 0.2 ms above the line even with no load: the lab notes put that down to the virtual machine's timers.</div>
+      <div class="schematic">Measured, home lab, 6 December 2026: five sizes, random gaps, 2,000 packets, one in four drawn; two of those sit above the range shown. The long link was set to 100 Mbit/s so the slope shows. The typical dot sits about 0.2 ms above the line even with no load: the lab notes put that down to the virtual machine's timers.</div>
     </div>
     <div>
       <ul class="notes">
-        <li><b>G = 0.43 ms.</b> Where the line meets the axis. Distance and hops. Set by the design.</li>
-        <li><b>S = 81 ns per byte.</b> The slope. Turned back into a link speed it reads <b>98 Mbit/s</b>; the link was set to 100. Timestamps alone recovered the link rate.</li>
-        <li><b>V under load: 11.7 ms at the median</b>, 13.4 ms at the 95th percentile, and 173 of 2,000 lost. Measured against the same no-load line, because on a saturated path even the fastest packets have queued.</li>
-        <li>So the split on the page before is a real measurement, and it reads true: the two fixed parts come out as the design and the link rate that were set, and the rest is queueing.</li>
+        <li><b>G = 0.43 ms.</b> Where the line meets the axis. In this lab it is mostly the 0.40 ms delay that was configured to stand in for distance, plus the hops.</li>
+        <li><b>S = 81 ns per byte.</b> The slope. Turned back into a link speed it reads <b>98 Mbit/s</b>; the link was set to 100. Timestamps and packet sizes recovered the link rate to within 2 %.</li>
+        <li><b>V under load: 11.7 ms at the median</b> and 13.4 ms at the 95th percentile of the 1,827 packets that arrived; 173 of 2,000 never did. Measured against the same no-load line, because on a saturated path even the fastest packets have queued.</li>
+        <li>So the split on the page before can be run, and the two fixed parts come out close to what was configured: a 0.40 ms delay and a 100 Mbit/s link.</li>
       </ul>
-      <p class="src">Home lab, 6 December 2026 · method: TR-452.1 §5.2</p>
+      <p class="src">Home lab (software routers in containers on one virtual machine, one clock, synthetic probe packets), 6 December 2026 · method: TR-452.1 §5.2</p>
     </div>
   </div>
 </section>
@@ -997,16 +997,16 @@
         <tr><td style="padding:6px 8px">bulk traffic, filling it</td><td>checkpoint class served first</td><td>1,000 of 1,000</td><td><b>met</b>; slowest 0.56 ms, 1.4 ms of slack</td></tr>
         <tr><td style="padding:6px 8px">the same, and a fault on one hop in the second site</td><td>checkpoint class served first</td><td>0 of 1,000</td><td><b>broken</b>: median 3.5 ms, 13 lost; the taps name the second site</td></tr>
       </table>
-      <div class="schematic" style="margin:8px 0 0">Measured on the lab fabric, 5 and 6 December 2026, 1,000 packets per run. Demand side: a checkpoint stream of 100 packets a second of 1,400 bytes, about 1.1 Mbit/s. Supply side: one-way delay of 2 ms or less for 999 packets in 1,000, over a 1 Gbit/s link between the sites. The 2 ms is the lab's stand-in; the real budgets come from the work side.</div>
+      <div class="schematic" style="margin:8px 0 0">Measured on the lab fabric, 5 and 6 December 2026, 1,000 packets per run. Each row is one sample of 1,000 packets, not a sustained guarantee. Demand side: a probe stream standing in for checkpoint writes, 100 packets a second of 1,400 bytes, about 1.1 Mbit/s. Supply side: one-way delay of 2 ms or less for 999 packets in 1,000, over a 1 Gbit/s link between the sites. The 2 ms is the lab's stand-in; the real budgets come from the work side.</div>
     </div>
     <div>
       <ul class="notes">
-        <li>The checkpoint stream is a thousandth of the link. <b>Capacity is never the problem here. Schedulability is.</b></li>
-        <li>The contract is written in <b>offered load, and delivered delay and loss</b>: this much checkpoint traffic in; 999 in 1,000 inside 2 ms out. Bandwidth is not mentioned.</li>
-        <li>The bound on the demand side is part of it. A class that is served first and may offer anything starves the rest. Served first is safe here because the class is small and bounded.</li>
+        <li>The checkpoint stream is about a thousandth of the link, so there was always room for it. <b>It failed on waiting, not on room: schedulability, not capacity.</b></li>
+        <li>The contract is written in <b>offered load, and delivered delay and loss</b>: this much checkpoint traffic in; 999 in 1,000 inside 2 ms out. No link speed appears in it.</li>
+        <li>The bound on the demand side is part of it. A class that is served first and may offer anything can starve the rest, so the contract bounds its rate and its bursts. The lab did not test that case.</li>
         <li>The last row is the contract working as an alarm: the curve was breached, and the measurement said where.</li>
       </ul>
-      <p class="src">Home lab runs, 5 and 6 December 2026 · the form of the contract: PNSol workshop pp.97–99, 107</p>
+      <p class="src">Home lab (software routers in containers on one virtual machine, one clock, synthetic probe packets), 5 and 6 December 2026 · the form of the contract: PNSol workshop pp.97–99, 107</p>
     </div>
   </div>
 </section>
@@ -1279,11 +1279,11 @@
     </div>
   </div>
   <ul class="notes" style="margin-top:14px">
-    <li>The segment that grows is the poor point: the core in the first run, the second site in the second, with its loss on the same measurement. Nobody visited a site or read a counter.</li>
-    <li>This is page 3·1 at work. A path inside its budget end to end needs no search. One that is not is halved by each added tap.</li>
+    <li>The segment that grows is the poor point: the core in the first run, the second site in the second, with its loss on the same measurement. The answer came from packet timestamps alone, not from interface counters.</li>
+    <li>This is page 3·1 at work. A path inside its budget end to end needs no search. One that is not is narrowed by each added tap.</li>
     <li>The path is a frontend one: a checkpoint write from a GPU server to storage across the core. Same probe, two more listeners.</li>
   </ul>
-  <p class="src">Home lab, 6 December 2026: taps on the two border routers, medians of 1,000 packets per run</p>
+  <p class="src">Home lab (software routers in containers on one virtual machine, one clock, synthetic probe packets), 6 December 2026: taps on the two border routers; 1,000 packets sent per run; the second-site figure in run 2 is over the 987 that arrived</p>
 </section>
 
 <!-- ============ 4.9 FRONTEND ============ -->
