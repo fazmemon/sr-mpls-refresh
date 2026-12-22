@@ -314,9 +314,40 @@
   <p class="src">TR-452.1 §4.1–4.2</p>
 </section>
 
+<!-- ============ elastic (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full eng" data-key="elastic">
+  <p class="kicker">1 · 10</p>
+  <h2>Two kinds of application: elastic and inelastic</h2>
+  <p class="lead">Before a budget can be set, the application has to be read. The first question is what it does when the network slows down.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Elastic: it backs off</div>
+      <ul class="notes" style="margin:0">
+        <li>A flow that raises its offered load until it sees a change in delay or loss, then reduces it. Bulk transfer over TCP is the standard case: a checkpoint copied to the second site, a dataset pulled.</li>
+        <li>It reacts to what it sees on the <b>round trip</b>. So it needs bounds on two flows: the data, and the acknowledgements coming back.</li>
+        <li>TCP responds only to loss, and takes loss to mean a full buffer somewhere.</li>
+        <li>It behaves well only while the path changes slowly compared with the round-trip time.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Inelastic: it does not</div>
+      <ul class="notes" style="margin:0">
+        <li>When the network cannot carry it, it fails. <b>Inelastic does not mean constant rate.</b> Voice and interactive video are the textbook cases; some adapt their rate in the hope it helps, and are still inelastic.</li>
+        <li><b>RPC and low-duty-cycle flows inside long-lived TCP sessions</b> are inelastic. TCP is carrying them for assured delivery, not for rate adaptation. Storage RPC and control traffic are this kind.</li>
+        <li>To give an inelastic flow a guarantee, at some point something has to say no: admission control, or a bound on what its class may offer.</li>
+      </ul>
+    </div>
+  </div>
+  <ul class="notes" style="margin-top:12px">
+    <li>For the budget: a worse network turns an elastic flow into a longer transfer, and an inelastic one into a failure. They need different contracts.</li>
+    <li>Both kinds of adaptation assume the path holds still. If conditions move faster than the flow's control loop, it does not converge.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.105–109</p>
+</section>
+
 <!-- ============ 1.2 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 10</p>
+  <p class="kicker">1 · 11</p>
   <h2>Late and lost are the same thing to the job</h2>
   <div class="grid">
     <div class="card chart">
@@ -356,9 +387,145 @@
   <p class="src">TR-452.1 Figures 4 and 5; underlying analysis PNSol</p>
 </section>
 
+<!-- ============ voice (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="voice">
+  <p class="kicker">1 · 12</p>
+  <h2>An inelastic application's map: voice</h2>
+  <p class="lead">Listening quality for voice, measured against the delay variation and the loss on the path. Page 1·11 is the same kind of map for an elastic application.</p>
+  <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tile"><div class="lbl">the two axes</div><div class="val" style="font-size:1.05em">delay variation and loss</div><div class="sub">0 to 80 ms of variation, 0 to 10 % loss in the published surface</div></div>
+    <div class="tile hl"><div class="lbl">the score</div><div class="val" style="font-size:1.05em">3.8 or better</div><div class="sub">on the PESQ listening-quality scale: toll quality</div></div>
+    <div class="tile"><div class="lbl">the contours</div><div class="val" style="font-size:1.05em">lines of equal quality</div><div class="sub">every point on one line sounds the same to the listener</div></div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>The surface says which trades are open: how much more loss can be bought back with less delay variation, and where the quality falls off a cliff.</li>
+    <li>It prices a wrong requirement too: how far the path can drift from what was assumed before the user hears it.</li>
+    <li>Delay becomes loss inside the application. A voice packet that arrives after its play-out time is thrown away.</li>
+    <li>Codecs are not equal. Some low-bit-rate codecs cannot tolerate a poor path at all. The map belongs to the application, not to the network.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.59, 100</p>
+</section>
+
+<!-- ============ maps (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="maps">
+  <p class="kicker">1 · 13</p>
+  <h2>Every application has a map, and there are three ways to get it</h2>
+  <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+    <div class="step"><div class="n">EXPERIMENT</div><div class="t">Degrade the path on purpose</div><div class="d">Put known delay and loss between client and server. Measure what the user gets.</div></div>
+    <div class="step"><div class="n">OBSERVATION</div><div class="t">Read a trace</div><div class="d">Take the protocol exchange as captured. Work out how a change in delay and loss would move the outcome.</div></div>
+    <div class="step"><div class="n">ANALYSIS</div><div class="t">Work it out</div><div class="d">How the computation and its transfers interact. This can be done before the system is written.</div></div>
+  </div>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr); margin-top:6px">
+    <div class="tile"><div class="lbl">mail</div><div class="sub">time to check a mailbox, the secure set-up included</div></div>
+    <div class="tile"><div class="lbl">a busy web page</div><div class="sub">a graph of fetches, some in series and some in parallel; its demand changes as it loads</div></div>
+    <div class="tile"><div class="lbl">video on demand</div><div class="sub">time to first frame; the chance of the buffer running dry, per hour of viewing</div></div>
+    <div class="tile"><div class="lbl">interactive video</div><div class="sub">visible artefacts per hour</div></div>
+  </div>
+  <ul class="notes" style="margin-top:14px">
+    <li>For one path the outcome is itself a distribution, not a number. The map is read both ways: what delay and loss does this outcome need, and what will this path do to it.</li>
+    <li>Where the path and the required outcome do not meet, the map says by how much. That is where the work on what to change starts.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.61, 64</p>
+</section>
+
+<!-- ============ video (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="video">
+  <p class="kicker">1 · 14</p>
+  <h2>Video on demand: what the line speed does not buy</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Time to first frame</div>
+      <ul class="notes" style="margin:0">
+        <li>From pressing play to the first picture. It is set by how fast TCP can ramp up, and that is set by delay.</li>
+        <li>Across the range tested, <b>the line's speed has almost no effect</b> on it.</li>
+        <li>The player's own behaviour is in the figure too: analytics calls, and name lookups done in series or in parallel.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">The buffer running dry</div>
+      <ul class="notes" style="margin:0">
+        <li>The player fills a buffer of about 2 MB every 20 to 30 seconds: an on-off demand over TCP. Each fill begins in slow start, because the idle gap has aged out what TCP knew about the path.</li>
+        <li>The picture stalls when a fill cannot finish inside its interval. <b>Success is a volume inside a period, not a rate.</b></li>
+        <li>What it needs is delay and loss that stay steady, in both directions.</li>
+        <li>Large content providers, Akamai among them, turned their maximum TCP window down for this reason: a consistent service to many users, not the peak rate of one.</li>
+      </ul>
+    </div>
+  </div>
+  <ul class="notes" style="margin-top:12px">
+    <li>A checkpoint write and a shard fetch have the same shape: a volume that has to land inside a window, again and again.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.116–118 · the last line is our reading, not the book's</p>
+</section>
+
+<!-- ============ managed (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="managed">
+  <p class="kicker">1 · 15</p>
+  <h2>The same line, unmanaged and managed</h2>
+  <p class="lead">One video player on one broadband line, measured twice. The book's version of the demo on page 1·7.</p>
+  <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
+    <div class="tile"><div class="lbl">contention management off, both ends</div><div class="val" style="font-size:1.1em">erratic</div><div class="sub">One-way delay wanders in both directions, with 0.5 % loss upstream. The buffer fills arrive irregularly.</div></div>
+    <div class="tile hl"><div class="lbl">contention managed</div><div class="val" style="font-size:1.1em">regular</div><div class="sub">Same player, same line. The buffer fills in even blocks and the delay is smooth.</div></div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>Nothing was added to the line. The difference is which packets wait, and when.</li>
+    <li>Much of what fails in video is not in the downstream at all. It is the upstream: the acknowledgements are delayed, and the sender can no longer hold its rate.</li>
+    <li>So an elastic flow's contract has two halves, one per direction.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.108, 119–120</p>
+</section>
+
+<!-- ============ fit (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="fit">
+  <p class="kicker">1 · 16</p>
+  <h2>Fit for purpose, not the best</h2>
+  <p class="lead">The target is not the best network. It is the application's offered load, delivered end to end inside the bounds its outcome needs.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What it means</div>
+      <ul class="notes" style="margin:0">
+        <li>Delivering quality is making bad experiences <b>rare enough</b>: rare enough that the user stops keeping a plan B.</li>
+        <li>Deciding what success means comes first. It is what lets a value be put on any improvement.</li>
+        <li>Fitness can be measured even for a complicated task: the system should not stop the person using it becoming absorbed in the work, and that state can be measured.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Why it is the commercial test</div>
+      <ul class="notes" style="margin:0">
+        <li>Customers pay if, and only if, the experience is fit for purpose.</li>
+        <li>The value is clearest where the service replaces something that costs more: a journey, a visit.</li>
+        <li>For a training job the purpose is the step finishing on time. For a customer it is the contract being met. Neither is "as fast as possible".</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">PNSol workshop pp.14–15, 32–33, 57 · the last line is our reading</p>
+</section>
+
+<!-- ============ budget (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full eng" data-key="budget">
+  <p class="kicker">1 · 17</p>
+  <h2>From the map to the budget</h2>
+  <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr">
+    <div class="tile" style="text-align:center"><div class="lbl">the outcome</div><div class="val" style="font-size:1em">a contour on the map</div><div class="sub">"back within 3 s, half the time"</div></div>
+    <div class="arrow">→</div>
+    <div class="tile hl" style="text-align:center"><div class="lbl">the budget</div><div class="val" style="font-size:1em">delay and loss the path may add</div><div class="sub">end to end, as a bound</div></div>
+    <div class="arrow">→</div>
+    <div class="tile" style="text-align:center"><div class="lbl">the shares</div><div class="val" style="font-size:1em">split along the path</div><div class="sub">per segment, per team, per supplier</div></div>
+    <div class="arrow">→</div>
+    <div class="tile" style="text-align:center"><div class="lbl">the check</div><div class="val" style="font-size:1em">measured per segment</div><div class="sub">delay and loss together</div></div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>The contour on the application's map is a <b>boundary</b>. Inside it the outcome is delivered. That boundary is the end-to-end budget.</li>
+    <li>Budgets for different applications are set the same way, then handed down to network elements. Flows with like budgets are grouped, and assuring the group assures each flow, as long as the sharing inside it is unbiased.</li>
+    <li>What is appropriate depends on the outcome, not on the user. So the work is done once per application.</li>
+    <li>The budget and the volume together describe the demand: an amount of data, carried at a stated quality, for a stated time.</li>
+    <li>The map is drawn in delay <i>and</i> loss, so the budget is in both. That is why the two have to be measured as one joint distribution, and why the per-hop latency numbers on page 1·3 could never be checked against it.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.58, 63, 92–93, 111</p>
+</section>
+
 <!-- ============ 1.3 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 11</p>
+  <p class="kicker">1 · 18</p>
   <h2>Link utilisation does not tell us if the job is fine</h2>
   <div class="grid">
     <div class="card chart">
@@ -379,7 +546,7 @@
 
 <!-- ============ 1.4 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 12</p>
+  <p class="kicker">1 · 19</p>
   <h2>The two cases every operator has met</h2>
   <p class="lead">Measured on a 1,300-site enterprise network over five days: link utilisation beside a direct voice-quality check on the same links. Swap "voice" for "collective" and it is our fabric.</p>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
@@ -402,7 +569,7 @@
 
 <!-- ============ 1.5 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 13</p>
+  <p class="kicker">1 · 20</p>
   <h2>"How much bandwidth do we need" has no answer on its own</h2>
   <div class="grid" style="grid-template-columns:1fr 1.35fr">
     <div>
@@ -425,9 +592,37 @@
   <p class="src">TR-452.1 §4.2.2 and §6.3; the request example and its bit rates from the PNSol workshop, p.62; capacity and schedulability, pp.68 and 100–101</p>
 </section>
 
+<!-- ============ bwunit (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="bwunit">
+  <p class="kicker">1 · 21</p>
+  <h2>Why bandwidth is the wrong unit</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What the word hides</div>
+      <ul class="notes" style="margin:0">
+        <li>It makes people think in averages.</li>
+        <li>It hides what layering and encoding cost.</li>
+        <li>It suggests the last kbit/s is worth as much as the first.</li>
+        <li>It says nothing about whether the traffic can be scheduled in time.</li>
+        <li>It skips quantisation: 10 Mbit/s of Ethernet, of Wi-Fi and of ADSL are three different things.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What follows</div>
+      <ul class="notes" style="margin:0">
+        <li>On a circuit network a bandwidth <i>was</i> a service. Scheduling was solved there, at the price of capacity standing idle. On a packet network the same word no longer names a service.</li>
+        <li>Sellers promise room to grow that is not there. Buyers at "half capacity" ask why they cannot double their load.</li>
+        <li>Two parties in a supply chain, each holding a bandwidth figure, talk past each other.</li>
+        <li>The gain from sharing is different at the edge, in the access and in the core, so one figure cannot be carried across them.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">PNSol workshop pp.122–123</p>
+</section>
+
 <!-- ============ 1.6 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 14</p>
+  <p class="kicker">1 · 22</p>
   <h2>So every team adds a margin, and the margins multiply</h2>
   <div class="grid">
     <div class="card chart">
@@ -447,7 +642,7 @@
 
 <!-- ============ 1.7 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 15</p>
+  <p class="kicker">1 · 23</p>
   <h2>We already watch the tail. The industry wrote it down.</h2>
   <p class="lead">In 2021 the Internet Architecture Board ran a workshop on measuring network quality. The operators and vendors in the room agreed on these.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -469,7 +664,7 @@
 
 <!-- ============ 1.8 ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 16</p>
+  <p class="kicker">1 · 24</p>
   <h2>Idle latency is not the latency the job gets</h2>
   <div class="grid">
     <div class="card chart">
@@ -489,7 +684,7 @@
 
 <!-- ============ 1.14 OBJECTIONS ============ -->
 <section data-views="full eng">
-  <p class="kicker">1 · 17</p>
+  <p class="kicker">1 · 25</p>
   <h2>Four objections, answered up front</h2>
   <div class="steps" style="grid-template-columns:repeat(2,1fr)">
     <div class="step"><div class="n">"A 2013 broadband consultancy's idea"</div><div class="t">Serious people are taking it seriously</div><div class="d">Two Broadband Forum standards, 2020 and 2022, edited with Spirent, chaired from Ericsson and ZTE. Vodafone and Domos co-authored the 2021 paper to the IAB workshop. Two PhD theses, Kent and CERN; peer-reviewed papers in 2020 and 2022. The maths is the SLO curve your team already draws, with loss added. So should we.</div></div>
@@ -501,7 +696,7 @@
 
 <!-- ============ 1.16 NEIGHBOURS ============ -->
 <section data-views="full exec eng">
-  <p class="kicker">1 · 18</p>
+  <p class="kicker">1 · 26</p>
   <h2>The other ways to add latency up, and where this one sits</h2>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
     <div class="step"><div class="n">Network calculus</div><div class="t">Worst-case bounds, composed by min-plus</div><div class="d">Arrival and service curves. Hard guarantees for time-sensitive and deterministic networking and avionics. Over-provisions by design, needs shaped sources, treats loss as failure. A stochastic variant exists, mostly in papers.</div></div>
@@ -517,7 +712,7 @@
 
 <!-- ============ 1.9 ============ -->
 <section data-views="full exec eng">
-  <p class="kicker">1 · 19</p>
+  <p class="kicker">1 · 27</p>
   <h2>What this deck proposes</h2>
   <p class="lead">Not the whole theory on day one. The working version: measure the floor, watch for what rises above it, match each rise to a known fix. The curves and the budgets come as the tooling matures.</p>
   <div class="steps">
@@ -588,7 +783,7 @@
         <li>A distribution built from a sample of packets, or the odds for the next one. Both views are the same object.</li>
         <li>For any time t, the curve gives the chance the packet has arrived by then. An ordinary curve climbs to 1, because eventually everything arrives. This one never does: it flattens at 0.985, and the missing 0.015 is the chance the packet <b>never arrives</b>. So loss is not a second metric beside delay. It is the gap at the top of the delay curve. A distribution with missing mass is called <b>improper</b>; that is all the odd name means.</li>
         <li>It is the <b>odds</b> that matter, not the fate of any one packet. The network keeps no account: a flow is owed nothing for the last drop.</li>
-        <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss can hurt more (page 4·6). So keep the time series beside the curve.</li>
+        <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss can hurt more (page 4·13). So keep the time series beside the curve.</li>
         <li>Everything in the definition is <b>observable</b>, which is what lets it be measured, contracted and standardised.</li>
       </ul>
       <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IETF 2021, §3 · RFC 10084 §5.2 (what a distribution leaves out)</p>
@@ -654,7 +849,7 @@
     <div>
       <ul class="notes">
         <li><b>Convolution is what happens to the curve when you add two random delays.</b> One hop delays a packet by about 6 µs, give or take; the next by about 9, give or take. The total is the first plus the second, but each is a spread, so the total is a spread too: every possible first delay combined with every possible second, weighted by how likely each pair is. That combining is the convolution, and its result is the path's curve. Written ΔQ<sub>A→Z</sub> = ΔQ<sub>A→B</sub> ⊕ ΔQ<sub>B→C</sub> ⊕ …; the loss multiplies through the same step.</li>
-        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·14.</li>
+        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·22.</li>
         <li>Composition is <b>stronger than abstraction</b>: it lets a requirement at the top be split into budgets at every hop and for every supplier, and it works the other way, from measured hops to a predicted path.</li>
         <li>This is the property bandwidth lacks, and the reason a bandwidth SLA breaks down across a supply chain.</li>
         <li><b>The prediction assumes the hops do not affect each other.</b> In a fabric they do: one collective fills the leaf queue and the spine queue at the same moment, and the real path is slower than the prediction. So measure both. The hops, to know which one to fix. The path end to end, to know whether the hops are telling the truth. If the path comes out worse than the prediction, the gap is the queues filling together.</li>
@@ -664,9 +859,31 @@
   </div>
 </section>
 
+<!-- ============ hops (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full eng" data-key="hops">
+  <p class="kicker">2 · 6</p>
+  <h2>How it adds, hop by hop</h2>
+  <div class="grid">
+    <div class="card chart">
+      <div class="ct">Typical delay of the packets that get through, against offered load, for a path of one to five identical hops</div>
+      <div id="p-hops" data-plot="hops"></div>
+      <div class="schematic">Computed, not measured: each hop is one queue holding 30 packets, with random arrivals and service, and every hop runs at the load shown. Delay is in units of one packet's service time. The same model as the book's plots.</div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li><b>One hop.</b> Below about 70 % load the queue is mostly empty and the delay is a packet or two. Past 100 % it sits full: delay levels off near the depth of the buffer, and the excess is lost. At 150 % load a third of the packets are lost.</li>
+        <li><b>Five hops.</b> The delays combine and the losses compound. At 100 % load each hop loses 3 %; over five hops that is 15 %, and the typical delay is five times one hop's.</li>
+        <li>The path is in trouble at a lower load than any one of its hops appears to be.</li>
+        <li>It is not as bad as it looks. Between 70 % and 110 % load a great deal still gets through, even over five such hops. And the delay and loss need not fall on every flow alike: that is the trade on page 2·11.</li>
+      </ul>
+      <p class="src">PNSol workshop pp.53–56</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ 2.6 ============ -->
 <section data-views="full eng">
-  <p class="kicker">2 · 6</p>
+  <p class="kicker">2 · 7</p>
   <h2>Three parts: G, S and V</h2>
   <div class="grid">
     <div class="card chart">
@@ -688,7 +905,7 @@
 
 <!-- ============ 2.7 ============ -->
 <section data-views="full">
-  <p class="kicker">2 · 7</p>
+  <p class="kicker">2 · 8</p>
   <h2>Which part dominates has changed. We are in the V era.</h2>
   <div class="grid" style="grid-template-columns:1.35fr 1fr">
     <div class="card">
@@ -714,9 +931,54 @@
   </div>
 </section>
 
+<!-- ============ gsmeasured (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="gsmeasured">
+  <p class="kicker">2 · 9</p>
+  <h2>G and S, measured on three kinds of access</h2>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr">
+    <div class="card">
+      <table style="font-size:.58em; width:100%; border-collapse:collapse;">
+        <tr style="color:var(--muted); text-align:left"><th style="padding:5px 8px"></th><th style="padding:5px 8px">fixed line (ADSL)</th><th style="padding:5px 8px">3G</th><th style="padding:5px 8px">small cell over ADSL</th></tr>
+        <tr><td style="padding:5px 8px">G, upstream, ms</td><td>9.0 ± 1</td><td>15.1 to 31.6</td><td>22.5 to 42.9</td></tr>
+        <tr><td style="padding:5px 8px">S, upstream, µs per octet</td><td>9.80 ± 0.07</td><td>24.9 to 34.5</td><td>24.4 to 82.5</td></tr>
+        <tr><td style="padding:5px 8px">G, downstream, ms</td><td>8.0 ± 1</td><td>27.2 to 44.3</td><td>51.8 to 62.4</td></tr>
+        <tr><td style="padding:5px 8px">S, downstream, µs per octet</td><td>3.60 ± 0.12</td><td>1.67 to 14.9</td><td>4.08 to 5.03</td></tr>
+        <tr><td style="padding:5px 8px">G, round trip, ms</td><td>16.9 ± 2.0</td><td>49.8 to 79.6</td><td>82.0 to 102</td></tr>
+        <tr><td style="padding:5px 8px">S, round trip, µs per octet</td><td>13.4 ± 0.1</td><td>29.1 to 64.3</td><td>30.4 to 99.1</td></tr>
+      </table>
+      <div class="schematic" style="margin:8px 0 0">Published measurements. The fixed line gives one value with a small error. The radio paths give a range.</div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li>On the radio paths the time to send a zero-length packet depends on how much of the bearer has been allocated, and that depends on the traffic just sent. So G moves as S moves.</li>
+        <li>Hence the paradox: <b>small packets can wait longer on a "faster" bearer.</b></li>
+        <li>The two directions differ: 9.8 µs per octet up, 3.6 down, on the same line. Each direction needs its own measurement.</li>
+        <li>For scale: the lab on page 3·6 reads G 0.43 ms and S 0.081 µs per octet on a 100 Mbit/s path.</li>
+      </ul>
+      <p class="src">PNSol workshop pp.132–133</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ confused (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="confused">
+  <p class="kicker">2 · 10</p>
+  <h2>What goes wrong when the three parts are confused</h2>
+  <div class="steps" style="grid-template-columns:repeat(2,1fr)">
+    <div class="step"><div class="n">JITTER MIXES S AND V</div><div class="t">Delay varies on an empty network</div><div class="d">With packets of mixed sizes, serialisation alone makes delay vary. Jitter was a fair measure for fixed-size voice cells. Applied to mixed traffic, it sets play-out buffers wrongly.</div></div>
+    <div class="step"><div class="n">V DEPENDS ON HOW MANY</div><div class="t">Not only on how much</div><div class="d">The size of V, and how steady it is, change with the number of flows configured, not just their total rate.</div></div>
+    <div class="step"><div class="n">S CAN MOVE</div><div class="t">A step change in the floor</div><div class="d">On a radio link, rain changes the encoding and so the time per byte. Timing carried over the network, NTP and IEEE 1588, loses its footing when that happens. Knowing which part moved is what allows a correction.</div></div>
+    <div class="step"><div class="n">WHOLE PROJECTS</div><div class="t">Infeasible, or uneconomic</div><div class="d">Systems that cannot deliver the quality at any price, and systems whose revenue cannot pay for the quality. The book's claim: tens of billions have gone into both kinds, and an afternoon's analysis would have shown which, and by how much.</div></div>
+  </div>
+  <ul class="notes">
+    <li>A fabric that takes its timestamps from PTP has the third problem built in: the clock travels over the paths being measured.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.87–89 · the PTP line is our reading</p>
+</section>
+
 <!-- ============ 2.8 ============ -->
 <section data-views="full eng">
-  <p class="kicker">2 · 8</p>
+  <p class="kicker">2 · 11</p>
   <h2>Two degrees of freedom, so loss and delay are traded</h2>
   <div class="grid" style="grid-template-columns:1fr 1.2fr">
     <div>
@@ -751,7 +1013,7 @@
 
 <!-- ============ 2.9 ============ -->
 <section data-views="full eng">
-  <p class="kicker">2 · 9</p>
+  <p class="kicker">2 · 12</p>
   <h2>A requirement is a curve, and slack is a distance</h2>
   <div class="grid">
     <div class="card chart">
@@ -813,7 +1075,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IETF 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 4·11)</p>
+  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IETF 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 4·21)</p>
 </section>
 
 <!-- ============ 3.2 WORKED EXAMPLE ============ -->
@@ -888,7 +1150,7 @@
   <ul class="notes" style="margin-top:14px">
     <li>A fixed-size ping stream gives a <b>blob</b>, not a line. The spread of sizes is what makes G and S separable.</li>
     <li>Passive observation of live traffic works the same way, given sizes vary and the same packets are seen at each point.</li>
-    <li><b>These are access-line numbers</b>, for paths that take milliseconds. Inside a fabric a segment takes tens of microseconds (15 and 29 µs in the lab, page 4·11), and a 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
+    <li><b>These are access-line numbers</b>, for paths that take milliseconds. Inside a fabric a segment takes tens of microseconds (15 and 29 µs in the lab, page 4·21), and a 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
   </ul>
   <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IETF 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
@@ -1106,14 +1368,108 @@
     <li><b>Horizontal.</b> Parties at the same layer: the fabric team, the interconnect team and the provider; in a telco, access provider plus core provider, or one silo's RAN beside another's core. Each gets a budget; if each stays inside, the whole does. Two parties with a bandwidth figure each have nothing to reconcile; two parties with a curve each do.</li>
     <li><b>Vertical.</b> Application outcome above, packet transport below. Aggregate many flows' requirements upward; extract one flow's share downward. Aggregation holds as long as the sharing is unbiased, which is the case for the randomness nature selected for.</li>
     <li>The same calculus runs in reverse: from measured hops to a predicted path, before anything is built or re-routed.</li>
-    <li>Page 4·11 shows the split measured: three segments of one path, each with its own figure.</li>
+    <li>Page 4·21 shows the split measured: three segments of one path, each with its own figure.</li>
   </ul>
   <p class="src">Davies, Ofcom 2009, slides 8, 18–21 · PNSol workshop pp.7, 93, 131 · TR-452.1 §5.5</p>
 </section>
 
+<!-- ============ ladder (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="ladder">
+  <p class="kicker">4 · 4</p>
+  <h2>The ladder: how cost and revenue are connected</h2>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr); gap:18px 24px">
+    <div class="tile"><div class="lbl">revenue</div><div class="sub">paid if, and only if, the experience is fit for purpose</div></div>
+    <div class="tile"><div class="lbl">experience</div><div class="sub">what the user set out to do, done</div></div>
+    <div class="tile"><div class="lbl">outcomes</div><div class="sub">the result of the computation as the user meets it: the film plays, the call is clear</div></div>
+    <div class="tile"><div class="lbl">flows</div><div class="sub">what the network delivers to those computations, in quantity and in quality</div></div>
+    <div class="tile hl"><div class="lbl">multiplexing</div><div class="sub">where shared resources are divided, in space and in time: the rung where supply meets demand</div></div>
+    <div class="tile"><div class="lbl">transmission</div><div class="sub">the whole system moving data from A to B, with everything in flight</div></div>
+    <div class="tile"><div class="lbl">mechanisms</div><div class="sub">links, queues, schedulers: they set what resources there are</div></div>
+    <div class="tile"><div class="lbl">plant, and cost</div><div class="sub">fibre, spectrum, ducts, switches: capital, and running cost that grows with it</div></div>
+  </div>
+  <ul class="notes" style="margin-top:14px">
+    <li>Each rung enables the one above and requires the one below. The links are causal, so a cost can be traced up to the experience it pays for, and a failed experience down to the rung that caused it.</li>
+    <li>Supply scales together: more at one rung needs more of everything below it.</li>
+    <li>Many operators plan cost by extrapolating past totals. The ladder is the alternative: cost follows from what each rung has to deliver.</li>
+    <li>The boundaries between rungs are where contracts belong.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.10–21, 24, 31, 40</p>
+</section>
+
+<!-- ============ ladderworked (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="ladderworked">
+  <p class="kicker">4 · 5</p>
+  <h2>The ladder, worked: a train, a phone call, a broadband line</h2>
+  <div class="card">
+    <table style="font-size:.56em; width:100%; border-collapse:collapse;">
+      <tr style="color:var(--muted); text-align:left"><th style="padding:5px 8px; vertical-align:top"></th><th style="padding:5px 8px; vertical-align:top">train</th><th style="padding:5px 8px; vertical-align:top">telephone</th><th style="padding:5px 8px; vertical-align:top">broadband</th></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">what the user wants</td><td style="padding:5px 8px; vertical-align:top">to be at a 9.30 meeting in London</td><td style="padding:5px 8px; vertical-align:top">to join it by conference call</td><td style="padding:5px 8px; vertical-align:top">to join it from home by video</td></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">the experience sold</td><td style="padding:5px 8px; vertical-align:top">Southampton to Waterloo by 8.45 next Tuesday</td><td style="padding:5px 8px; vertical-align:top">an hour's call in which everyone is heard and understood</td><td style="padding:5px 8px; vertical-align:top">"best effort": no statement about the outcome</td></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">what is paid for</td><td style="padding:5px 8px; vertical-align:top">a £67.50 ticket for the 7.15</td><td style="padding:5px 8px; vertical-align:top">7p a minute</td><td style="padding:5px 8px; vertical-align:top">£24.99 a month, "unlimited"</td></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">multiplexing</td><td style="padding:5px 8px; vertical-align:top">how the points are set and the trains timetabled onto paths</td><td style="padding:5px 8px; vertical-align:top">how the switches are set to give circuits fit for speech</td><td style="padding:5px 8px; vertical-align:top">how routers give transmission to packets, and which they delay or drop</td></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">mechanisms and plant</td><td style="padding:5px 8px; vertical-align:top">points, traction; the track</td><td style="padding:5px 8px; vertical-align:top">the switching fabric; the transmission plant</td><td style="padding:5px 8px; vertical-align:top">queues and their settings; links and routers</td></tr>
+      <tr><td style="padding:5px 8px; vertical-align:top">when it fails</td><td style="padding:5px 8px; vertical-align:top">delay or cancellation; a refund; plan B is a hire car</td><td style="padding:5px 8px; vertical-align:top"></td><td style="padding:5px 8px; vertical-align:top">the video link fails; plan B is a phone call</td></tr>
+    </table>
+  </div>
+  <ul class="notes" style="margin-top:14px">
+    <li>The train and the phone call sell an outcome and engineer every rung to it. The broadband line sells a flow and leaves the outcome to chance.</li>
+    <li>A fabric sold as ports and gigabits is the third column.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.45–46 · the last line is our reading</p>
+</section>
+
+<!-- ============ rung (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="rung">
+  <p class="kicker">4 · 6</p>
+  <h2>Supply meets demand at one rung</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">The two sides</div>
+      <ul class="notes" style="margin:0">
+        <li><b>Demand.</b> Users have different purposes. Outcomes and flows are not alike. The same application is worth different amounts to different users.</li>
+        <li><b>Supply.</b> It has to meet the quantity <i>and</i> the quality of demand, at a cost the operator can carry.</li>
+        <li>The customer and the operator look at the same rung and see different things. The customer wants value in use, and insures against failure with a plan B. The operator carries refunds and unplanned capacity.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Where they meet</div>
+      <ul class="notes" style="margin:0">
+        <li>All the capital below was spent to create a supply. Multiplexing is where it meets demand, and where the trades are made.</li>
+        <li>Leave the trades to happen by themselves and they still happen. They just cannot be predicted, assured or sold.</li>
+        <li>It is a game of chance because the state of the network is unknown at the moment a packet is sent. Some flows do well and others badly, by the odds.</li>
+        <li>How well this one rung is run decides both the user's experience and the operator's cost.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">PNSol workshop pp.23–27, 42–43</p>
+</section>
+
+<!-- ============ floweff (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="floweff">
+  <p class="kicker">4 · 7</p>
+  <h2>Flow efficiency against resource efficiency</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr">
+    <div class="quad">
+      <div class="q"><div class="lbl">flows isolated · plant idle</div><div class="big">Over-built</div><div class="why">Every flow sees an empty network. Where "just add capacity" leads.</div></div>
+      <div class="q surprise"><div class="lbl">flows isolated · plant busy</div><div class="big">The aim</div><div class="why">Strong isolation and a high gain from sharing, together.</div></div>
+      <div class="q"><div class="lbl">flows mixed · plant idle</div><div class="big">The worst corner</div><div class="why">Poor isolation and poor use of the plant.</div></div>
+      <div class="q"><div class="lbl">flows mixed · plant busy</div><div class="big">Busy and unpredictable</div><div class="why">Where utilisation targets lead: the plant is full and flows degrade each other.</div></div>
+    </div>
+    <div>
+      <ul class="notes">
+        <li>Users want the experience of an empty network: their flows kept clear of everyone else's.</li>
+        <li>Operators want the plant full. To a first approximation, revenue rises with the traffic carried.</li>
+        <li>The book argues there is one route to the top-right corner: get flow efficiency first, then raise utilisation underneath it. Starting from a full plant does not get there.</li>
+        <li>In fabric terms: a backend built to peak with nothing sharing it is top-left. A frontend run on utilisation thresholds is bottom-right.</li>
+      </ul>
+      <p class="src">PNSol workshop pp.28–29 · the fabric line is our reading</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ 4.3 ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 4</p>
+  <p class="kicker">4 · 8</p>
   <h2>From aspiration to assurance, and assurance done beforehand</h2>
   <div class="steps">
     <div class="step"><div class="n">ASPIRATION</div><div class="t">What users want</div><div class="d">Measurable, may be too high or infeasible at the price. Negotiable. Not contractable as it stands.</div></div>
@@ -1128,9 +1484,56 @@
   <p class="src">PNSol workshop pp.33–38, 146</p>
 </section>
 
+<!-- ============ timescales (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="timescales">
+  <p class="kicker">4 · 9</p>
+  <h2>Three timescales for matching supply to demand</h2>
+  <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+    <div class="step"><div class="n">SHORTEST · EXECUTION</div><div class="t">Packet by packet</div><div class="d">Meet each application's need where possible. When demand exceeds supply, make applications fail in the right order. That takes a model that predicts the configuration at 100 % load and beyond: how the system degrades is what copes with spikes and failures.</div></div>
+    <div class="step"><div class="n">MEDIUM · OPERATION</div><div class="t">Configuration</div><div class="d">How mechanisms are assigned to the transmission system. Automation and software-defined control sit here. A predictive model makes closed-loop control workable. Faster reconfiguration without feedback on the same timescale only arms new hazards.</div></div>
+    <div class="step"><div class="n">LONGEST · DESIGN</div><div class="t">Selecting and placing elements</div><div class="d">Most networks are designed as a repeating pattern that covers the space. The aim is design in the engineer's sense: built to deliver a stated performance.</div></div>
+  </div>
+  <ul class="notes">
+    <li>The starting point for all three: a system that delivers the outcomes needed while running at 100 % of capacity gives the most benefit at the least cost. Getting there means stating, with numbers, how it degrades.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.35–37</p>
+</section>
+
+<!-- ============ maturity (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="maturity">
+  <p class="kicker">4 · 10</p>
+  <h2>Capability and maturity: where are we?</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Capability, each step needing the one before</div>
+      <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; gap:8px">
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">observe</div></div><div class="arrow">→</div>
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">measure</div></div><div class="arrow">→</div>
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">predict</div></div><div class="arrow">→</div>
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">manage</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Maturity</div>
+      <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr; gap:8px">
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">built to work</div></div><div class="arrow">→</div>
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">built to test</div></div><div class="arrow">→</div>
+        <div class="tile" style="text-align:center"><div class="val" style="font-size:.95em">built to operate</div></div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>Many problems come from skipping a step. A tool that delivers a great deal of data nobody can interpret has not got past the first.</li>
+    <li>Software development has had a maturity model for decades. Network services mostly have not.</li>
+    <li>A system that showed every success mode in development meets failure modes in the field that nobody modelled. Some only appear at scale, in space or in time.</li>
+    <li>The question for the room: on each line, where is our fabric today?</li>
+  </ul>
+  <p class="src">PNSol workshop pp.9, 146</p>
+</section>
+
 <!-- ============ 4.4 ============ -->
 <section data-views="full">
-  <p class="kicker">4 · 5</p>
+  <p class="kicker">4 · 11</p>
   <h2>Hazards: the language for talking about risk</h2>
   <div class="flow" style="grid-template-columns:1fr auto 1fr auto 1fr auto 1fr">
     <div class="tile" style="text-align:center"><div class="lbl">latent</div><div class="val" style="font-size:1em">could happen</div><div class="sub">not in current conditions</div></div>
@@ -1149,9 +1552,35 @@
   <p class="src">PNSol workshop pp.92, 106, 109 · PNSol, hazards and broadband economics; Future Combat Systems case write-up (2015)</p>
 </section>
 
+<!-- ============ mobile (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="mobile">
+  <p class="kicker">4 · 12</p>
+  <h2>When control loops meet a path that will not hold still: the mobile network</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What was measured there</div>
+      <ul class="notes" style="margin:0">
+        <li>A mobile network is a set of interlocked control loops. Each element optimises itself. The protocols are standardised; the loops' behaviour is not, and they can work against each other.</li>
+        <li>Tuned for throughput, the packet path becomes a very long pipeline: 15 seconds or more of delay variation is common.</li>
+        <li>Radio allocation depends on the traffic just sent, even on packet size. Allocation alone has been seen to take 0.6 to 6 seconds.</li>
+        <li>Small cells over ordinary broadband: the standard looks after the scheduling of user data and not of its own control streams, which shows up as large delay spikes.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">Why it matters outside mobile</div>
+      <ul class="notes" style="margin:0">
+        <li>The backhaul is provisioned to more than the sum of the peaks, on an unstated assumption that the path is isolated and stationary. Put it on shared IP and that assumption fails first in timing and in signalling.</li>
+        <li>Sharing a link between two parties makes delay non-stationary. Cut one party's share and its load is suddenly overload, while the queue already there drains more slowly.</li>
+        <li>The general lesson: every adaptive loop assumes the path holds for longer than the loop takes to react. That is as true of congestion control and load balancing in a fabric as it is of a radio network.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">PNSol workshop pp.126–130, 136 · the last line is our reading</p>
+</section>
+
 <!-- ============ 4.5 ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 6</p>
+  <p class="kicker">4 · 13</p>
   <h2>Running hot, on purpose</h2>
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
     <div class="tile"><div class="lbl">merging demands at 100 % load</div><div class="val">30 buffers → 100 units of delay</div><div class="sub">two classes, strict priority, 90 % in the top class: the mean delay is unchanged (conservation) but the lower class sees over three times the buffer depth, with far worse variance</div></div>
@@ -1167,9 +1596,51 @@
   <p class="src">PNSol workshop pp.106, 108, 110, 112–113, 118, 125, 145 · PNSol, BT Operate case study (2012)</p>
 </section>
 
+<!-- ============ erlangs (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="erlangs">
+  <p class="kicker">4 · 14</p>
+  <h2>Erlangs, for application outcomes</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">The idea</div>
+      <ul class="notes" style="margin:0">
+        <li>An Erlang is a measure of offered load with no units, built for use that comes in episodes. Telephony planned with it to hold a blocking ratio.</li>
+        <li>Applications can be described the same way: a user invoking one is an episode of load that needs a given treatment of delay and loss.</li>
+        <li>Contracts then combine the way Erlangs do. Holding a given blocking ratio takes <b>less headroom per flow</b> when there are many flows than when there are few.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What spoils the sum</div>
+      <ul class="notes" style="margin:0">
+        <li><b>Correlation and phase.</b> Applications that all fire together. Signalling that wrecks the voice path every time it is sent. Streams whose clocks are in step.</li>
+        <li><b>Bursts.</b> TCP tuned with ever-larger windows to "maximise throughput".</li>
+        <li>A collective is the extreme case of bad phase: every flow starts in the same instant.</li>
+      </ul>
+    </div>
+  </div>
+  <ul class="notes" style="margin-top:12px">
+    <li>Whoever sells outcomes keeps the gain from aggregation. Whoever wholesales bandwidth hands it to the buyer.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.124–125 · the collective line is our reading</p>
+</section>
+
+<!-- ============ profit (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full" data-key="profit">
+  <p class="kicker">4 · 15</p>
+  <h2>Sharing as a source of margin</h2>
+  <ul class="notes">
+    <li>Putting flows with different contracts on the same resource creates room to trade. A small superior stream takes the low delay, and the cost of that is carried by the standard and economy classes.</li>
+    <li>Selling plain bandwidth gives that trade up, unless the bandwidth is itself sold as one class with a contract of its own.</li>
+    <li>Where one party sells bandwidth and another sells outcomes over it, the second takes the margin: for example an operator that assures outcomes over commodity lines.</li>
+    <li>Graceful degradation makes overbooking safer. When a risk matures, its cost is already known and already assigned.</li>
+    <li>What risk remains goes into the contract, the way large electricity users accept being shed on demand.</li>
+  </ul>
+  <p class="src">PNSol workshop p.135</p>
+</section>
+
 <!-- ============ 4.6 ============ -->
 <section data-views="full">
-  <p class="kicker">4 · 7</p>
+  <p class="kicker">4 · 16</p>
   <h2>Feasibility before the build</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -1192,9 +1663,25 @@
   <p class="src">PNSol, Future Combat Systems case write-up (2015) · Haeri, Thompson, Davies et al., "Mind Your Outcomes", Computers 2022 · PNSol workshop p.89</p>
 </section>
 
+<!-- ============ cases (added 22 Dec 2026, from the book) ============ -->
+<section data-views="full exec eng" data-key="cases">
+  <p class="kicker">4 · 17</p>
+  <h2>What it has been worth elsewhere</h2>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
+    <div class="tile"><div class="lbl">a 1,300-site enterprise network</div><div class="val" style="font-size:1.05em">£1M upgrade deferred</div><div class="sub">Stopped upgrading on utilisation and ran its links hotter.</div></div>
+    <div class="tile"><div class="lbl">BT's wholesale broadband arm</div><div class="val" style="font-size:1.05em">£2.3m, estimated</div><div class="sub">Planning rules changed after measurement, for a potential 30 % more use of key resources.</div></div>
+    <div class="tile"><div class="lbl">a UK mobile operator</div><div class="val" style="font-size:1.05em">to first in its market</div><div class="sub">Second or third on a download measure. Doubled it with no new capital spend.</div></div>
+    <div class="tile"><div class="lbl">a defence programme</div><div class="val" style="font-size:1.05em">infeasible, found early</div><div class="sub">Analysis showed required uses could not be met on the network being built.</div></div>
+  </div>
+  <ul class="notes" style="margin-top:16px">
+    <li>These are the supplier's own accounts. They are here for scale, not as proof. The proof that counts in this room is our own measurement.</li>
+  </ul>
+  <p class="src">PNSol workshop pp.143, 145, 154 · PNSol measurement on Kent Public Service Network, 2015</p>
+</section>
+
 <!-- ============ 4.7 THREE DOMAINS ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 8</p>
+  <p class="kicker">4 · 18</p>
   <h2>Three domains, three different problems</h2>
   <p class="lead">One measure, but the dominant term, the failure mode and the fix are different in each. The deck's pages map onto them.</p>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
@@ -1203,7 +1690,7 @@
     <div class="step"><div class="n">WAN AND DCI</div><div class="t">Between sites, and to providers</div><div class="d">G dominates and is fixed. Suppliers at the boundaries. The one domain where a budget per segment and a contract at the boundary earn their keep.</div></div>
   </div>
   <ul class="notes">
-    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·9 to 4·13 give each domain its own kicker, measurement and lever.</li>
+    <li>Pages 1·1 to 1·6 and 4·3 are the WAN and frontend story. Pages 4·19 to 4·23 give each domain its own kicker, measurement and lever.</li>
     <li>Who carries the timing risk differs too. The backend is built non-blocking, to the vendor's reference design: provisioned to peak, so the risk is bought out with capacity. The frontend is shared and usually oversubscribed, so the risk sits with whoever designs it.</li>
   </ul>
   <p class="src">PNSol workshop p.129 (more than peak is the manufacturer's rule) · the backend reference-design point is the seat's own knowledge, not from the corpus</p>
@@ -1211,7 +1698,7 @@
 
 <!-- ============ 4.8 BACKEND ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 9</p>
+  <p class="kicker">4 · 19</p>
   <h2>Backend: the job gets the worst of five hundred flows</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -1236,7 +1723,7 @@
 
 <!-- ============ frontend: the budgets (Faz, 5 Dec 2026) ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 10</p>
+  <p class="kicker">4 · 20</p>
   <h2>Frontend: every path already has a budget</h2>
   <p class="lead">The hard part is usually that nobody can say what "good" is. Here the application hands the budget over: a time, and how often it may be missed.</p>
   <div class="tiles" style="grid-template-columns:repeat(5,1fr); gap:22px">
@@ -1255,7 +1742,7 @@
 
 <!-- ============ frontend, measured: which segment (home lab) ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 11</p>
+  <p class="kicker">4 · 21</p>
   <h2>Frontend, measured: which segment is slow</h2>
   <p class="lead">The same probe packets, time-stamped twice more on the way: leaving the first site's border, and arriving at the second's. Three segments, one subtraction each.</p>
   <div class="card">
@@ -1288,7 +1775,7 @@
 
 <!-- ============ 4.9 FRONTEND ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 12</p>
+  <p class="kicker">4 · 22</p>
   <h2>Frontend: elastic and inelastic flows on the same links</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -1315,7 +1802,7 @@
 
 <!-- ============ 4.10 WAN ============ -->
 <section data-views="full eng">
-  <p class="kicker">4 · 13</p>
+  <p class="kicker">4 · 23</p>
   <h2>WAN and DCI: fixed G, and suppliers at the boundary</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -1528,6 +2015,17 @@
           { x: 1400, y: G + S * 1400, text: 'slope S ≈ 81 ns per byte', showarrow: false, xanchor: 'right', yshift: -15, font: { color: C.ink2, size: 12 } },
           { x: 750, y: 930, text: 'above the line: V', showarrow: false, font: { color: C.ink2, size: 12 } },
         ] }), cfg);
+    },
+  });
+
+  // hop-by-hop chart: M/M/1/K queue, K = 30, each hop at the load shown; median sojourn of delivered packets, exact (mixture of Erlangs)
+  const HOPS = {"loads":[0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4,1.45,1.5],"med":[[0.8,0.8,0.9,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.7,2.0,2.3,2.8,3.5,4.6,6.5,10.0,15.0,19.6,22.5,24.3,25.4,26.1,26.6,27.0,27.3,27.6,27.8],[1.9,2.0,2.1,2.2,2.4,2.6,2.8,3.1,3.4,3.7,4.2,4.8,5.6,6.7,8.4,11.0,15.5,22.4,30.5,38.2,44.2,48.1,50.5,52.2,53.3,54.2,54.8,55.4,55.8],[3.0,3.1,3.3,3.6,3.8,4.1,4.5,4.9,5.3,5.9,6.7,7.6,8.9,10.7,13.3,17.5,24.3,34.3,46.0,57.2,65.9,71.8,75.7,78.2,80.0,81.4,82.4,83.1,83.8],[4.1,4.3,4.6,4.9,5.2,5.6,6.1,6.7,7.3,8.2,9.2,10.5,12.2,14.7,18.3,24.0,33.1,46.1,61.5,76.2,87.7,95.6,100.8,104.3,106.7,108.5,109.9,110.9,111.8],[5.2,5.5,5.8,6.2,6.7,7.2,7.8,8.5,9.3,10.4,11.7,13.3,15.6,18.7,23.3,30.5,41.8,57.9,77.0,95.3,109.5,119.4,125.9,130.3,133.4,135.7,137.4,138.7,139.8]]};
+  Object.assign(plots, {
+    hops(el) {
+      const ramp = ['#A9C2DE', '#86A9D2', '#6391C5', '#467DBA', '#2F6BB0'];
+      const tr = HOPS.med.map((y, i) => ({ x: HOPS.loads, y, type: 'scatter', mode: 'lines', name: (i + 1) + (i ? ' hops' : ' hop'), line: { color: ramp[i], width: i === 0 || i === 4 ? 3 : 2 }, hovertemplate: '%{y:.0f} service times at %{x:.0%} load<extra>' + (i + 1) + (i ? ' hops' : ' hop') + '</extra>' }));
+      Plotly.newPlot(el, tr, base(760, 340, { xaxis: ax({ title: { text: 'offered load at every hop', font: { color: C.muted } }, tickformat: '.0%', range: [0.1, 1.5] }), yaxis: ax({ title: { text: 'typical delay, packet service times', font: { color: C.muted } }, range: [0, 150] }), hovermode: 'x unified',
+        annotations: [ { x: 1.5, y: HOPS.med[0][HOPS.med[0].length - 1], text: '1 hop', showarrow: false, xanchor: 'right', yshift: 11, font: { color: C.ink2, size: 12 } }, { x: 1.5, y: HOPS.med[4][HOPS.med[4].length - 1], text: '5 hops', showarrow: false, xanchor: 'right', yshift: 11, font: { color: C.ink2, size: 12 } } ] }), cfg);
     },
   });
 </script>
