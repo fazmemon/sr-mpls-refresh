@@ -847,7 +847,7 @@
       <div class="schematic">Illustrative hop distributions; the path curve is their actual convolution, computed on the page.</div>
     </div>
     <div>
-      <ul class="notes">
+      <ul class="notes" style="font-size:.63em">
         <li><b>Convolution is what happens to the curve when you add two random delays.</b> One hop delays a packet by about 6 µs, give or take; the next by about 9, give or take. The total is the first plus the second, but each is a spread, so the total is a spread too: every possible first delay combined with every possible second, weighted by how likely each pair is. That combining is the convolution, and its result is the path's curve. Written ΔQ<sub>A→Z</sub> = ΔQ<sub>A→B</sub> ⊕ ΔQ<sub>B→C</sub> ⊕ …; the loss multiplies through the same step.</li>
         <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·22.</li>
         <li>Composition is <b>stronger than abstraction</b>: it lets a requirement at the top be split into budgets at every hop and for every supplier, and it works the other way, from measured hops to a predicted path.</li>
@@ -1803,17 +1803,17 @@
         <tr style="color:var(--muted); text-align:left"><th style="padding:6px 8px">run</th><th style="padding:6px 8px">server and its port</th><th style="padding:6px 8px">network</th><th style="padding:6px 8px">storage side</th><th style="padding:6px 8px">a fetch lands in</th><th style="padding:6px 8px">inside 8 ms</th></tr>
         <tr><td style="padding:6px 8px">the slower port</td><td><b style="color:var(--accent)">5.9 ms</b></td><td>0.47 ms</td><td>0.003 ms</td><td>12.2 ms</td><td>0 of 100</td></tr>
         <tr><td style="padding:6px 8px">a port twice as fast</td><td>2.9 ms</td><td>0.45 ms</td><td>0.003 ms</td><td>6.3 ms</td><td><b>100 of 100</b></td></tr>
-        <tr><td style="padding:6px 8px">the fast port, and a busy link in the network</td><td>2.9 ms</td><td><b style="color:var(--accent)">11.5 ms, 55 lost</b></td><td>0.006 ms</td><td>17.2 ms</td><td>0 of 100</td></tr>
+        <tr><td style="padding:6px 8px">the fast port, and a busy link in the network</td><td>2.9 ms</td><td><b style="color:var(--accent)">11.5 ms, 55 lost</b></td><td>0.006 ms</td><td>17.2 ms for the 69 that completed</td><td>0 of 100</td></tr>
       </table>
-      <div class="schematic" style="margin:8px 0 0">Measured on the lab, 22 December 2026 (software routers and hosts in containers on one virtual machine, one clock). Typical delay per packet in each segment. A burst of 50 packets of 1,400 bytes, ten times a second, stands in for a block fetch from storage; the ports are 50 and 100 Mbit/s; the 8 ms window is a stand-in. In the third run 31 of the 100 fetches also lost a packet. One extra tap, where the server's link meets its first switch, gives the split.</div>
+      <div class="schematic" style="margin:8px 0 0">Measured on the lab, 22 December 2026 (software routers and hosts in containers on one virtual machine, one clock). Median packet delay in each segment, for packets seen at both of its ends. A burst of 50 packets of 1,400 bytes, ten times a second, stands in for a block fetch from storage; the port speeds, 50 and 100 Mbit/s, are a software setting; the 8 ms window is a stand-in. In the third run 31 of the 100 fetches lost a packet. One extra tap, where the server's link meets its first switch, gives the split. Synthetic UDP, not a storage protocol: this shows the method, not how a real server, NIC, DPU or storage system behaves.</div>
     </div>
     <div>
       <ul class="notes">
-        <li>From the job, the first and third runs look the same: the fetch is late. The taps say where: <b>before the wire</b> in the first, <b>after it</b> in the third.</li>
-        <li>A faster port fixed the first. In the third the port was already the fast one, and the fetch was late anyway.</li>
-        <li>In the first run the port was 11 % used on average. It is the burst that queues, not the average.</li>
+        <li>From the job, the first and third runs both fail: no fetch lands inside the window. The taps say where the time went: <b>between the application and the first switch</b> in the first run, <b>between the two switches</b> in the third.</li>
+        <li>Doubling the port's rate brought every fetch inside the window on the quiet network. With the busy link, the fast port still missed it.</li>
+        <li>In the first run the fetches offered 5.6 Mbit/s on average, 11 % of the port's 50 Mbit/s. A low average with a long wait at the port: the burst is what queues.</li>
         <li>NVIDIA's reference design for these servers makes the same point for the storage-facing port: burst capacity can matter "even if the average bandwidth needs for typical training workloads are not very high".</li>
-        <li>On real servers the DPU sits between the host and the wire. It is a tap of its own, so the server splits into two. That run is work-side.</li>
+        <li>On real servers a DPU sits between the host and the wire. If it can stamp packets, it is a tap of its own and the server splits into two. Whether it can, and where taps may sit, are checks for the work side.</li>
       </ul>
       <p class="src">Home lab, 22 December 2026 · NVIDIA HGX AI Factory reference architecture, Components, the note under Table 4</p>
     </div>
