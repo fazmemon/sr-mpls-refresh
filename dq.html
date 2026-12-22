@@ -1721,23 +1721,23 @@
   <p class="src">Haeri, Thompson, Davies et al., "Mind Your Outcomes", Computers 2022, §3.2 (all-to-finish) · PNSol workshop pp.110, 112–113</p>
 </section>
 
-<!-- ============ frontend: the budgets (Faz, 5 Dec 2026) ============ -->
+<!-- ============ frontend: what we expect, and what is not known yet (reworded 22 Dec on Faz's correction) ============ -->
 <section data-views="full eng">
   <p class="kicker">4 · 20</p>
-  <h2>Frontend: every path already has a budget</h2>
-  <p class="lead">The hard part is usually that nobody can say what "good" is. Here the application hands the budget over: a time, and how often it may be missed.</p>
-  <div class="tiles" style="grid-template-columns:repeat(5,1fr); gap:22px">
-    <div class="tile hl"><div class="lbl">checkpoint write</div><div class="sub">GPU server to storage. Each write inside its window. Measured in the lab on the next page.</div></div>
-    <div class="tile"><div class="lbl">shard arrival</div><div class="sub">Storage to the data loader. A late shard shows up as step time.</div></div>
-    <div class="tile"><div class="lbl">restart read</div><div class="sub">A job restarts and pulls its last checkpoint back. The tail of the curve is the restart time.</div></div>
-    <div class="tile"><div class="lbl">copy to the second site</div><div class="sub">Over the interconnects. The budget is how far behind the far copy may be.</div></div>
-    <div class="tile"><div class="lbl">the path out to the PE</div><div class="sub">The customer's path. The budget is whatever the contract says.</div></div>
+  <h2>Frontend: what we expect to find, and what we do not know yet</h2>
+  <p class="lead">We have not measured our own traffic. The first use of the probe on the frontend is to find out what is there.</p>
+  <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tile"><div class="lbl">storage</div><div class="sub">Expected: checkpoints written and read back, data pulled for training. Volumes that have to land inside a window.</div></div>
+    <div class="tile"><div class="lbl">inference</div><div class="sub">Expected: requests in, answers out. The user feels the slow ones, not the typical one.</div></div>
+    <div class="tile"><div class="lbl">whatever else</div><div class="sub">Management, replication between sites, traffic nobody has listed. The measurement is how it gets found.</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>The method is the same for each. Measure delay through the path as a distribution. Take the share that misses its window. Split the misses into floor and queueing. The split names the lever.</li>
-    <li>Step time is where a frontend miss shows up. It is never the measurement.</li>
+    <li><b>First, what is there.</b> Which classes of traffic exist, which back off under delay and which do not, how bursty each is, and whether the bursts line up across hops.</li>
+    <li><b>Then, what "in time" means for each.</b> Where a limit is already written down, the result is the share of packets inside it. Where none is, the measured curve is what a limit gets set from.</li>
+    <li>The method is the same either way: delay and loss through the path as one distribution, split into floor and queueing. The split names the lever.</li>
+    <li>The next page is the method run in the lab, on a stand-in for a checkpoint write with a stand-in limit of 2 ms.</li>
   </ul>
-  <p class="src">Faz, from the frontend's own workloads</p>
+  <p class="src">What we expect, not what we have measured. The estate's own figures come from the work side.</p>
 </section>
 
 <!-- ============ frontend, measured: which segment (home lab) ============ -->
