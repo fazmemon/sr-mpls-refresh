@@ -396,7 +396,7 @@
     <li>That is why a capacity plan written in Gbit/s cannot be handed from the fabric team to the DCI team to the provider. Each adds its own margin, because none of them can say what the others' figure means for the job.</li>
     <li>Two questions hide in the one. <b>Capacity</b>: is there room for the bytes. <b>Schedulability</b>: can they be sequenced so that each arrives in time. A link can pass the first and fail the second.</li>
   </ul>
-  <p class="src">TR-452.1 §4.2.2 and §6.3; the request example from PNSol's published HTTP analysis; PNSol, "Capacity is not king: schedulability is supreme" (2013)</p>
+  <p class="src">TR-452.1 §4.2.2 and §6.3; the request example and its bit rates from the PNSol workshop, p.62; PNSol, "Capacity is not king: schedulability is supreme" (2013)</p>
 </section>
 
 <!-- ============ 1.6 ============ -->
@@ -430,15 +430,15 @@
       <div class="quote">"Latency mean and medians are distractions from better measurements."<span class="who">RFC 9318, problem statement 1</span></div>
     </div>
     <div>
-      <div class="quote">"A really meaningful metric for users is whether their application will work properly or fail."<span class="who">RFC 9318, general statement 5</span></div>
+      <div class="quote">"A really meaningful metric for users is whether their application will work properly or fail&nbsp;…"<span class="who">RFC 9318, general statement 5</span></div>
       <ul class="notes" style="margin-top:6px">
         <li>This is already how the large estates work: p99 per service, latency under load, step time per job.</li>
         <li>What that practice lacks is a way to <b>add the tail up along a path</b>, and to hand a share of it to each team and each supplier. That is the gap ΔQ fills, and it is the rest of this deck.</li>
-        <li>In November 2026 the IETF turned the workshop into a method: <b>RFC 10084, Quality of Outcome</b>. A requirement is two latency curves, one for optimal performance and one for the point it becomes unacceptable, and the score is where the measurement falls between them. It builds on Quality Attenuation, the foundation of this deck.</li>
+        <li>In November 2026 the IETF turned the workshop into a method: <b>RFC 10084, Quality of Outcome</b>. A requirement is set at two points, optimal and unacceptable: latency percentiles and a loss ratio at each, plus a minimum throughput. The score is where the measurement falls between the two, on its worst dimension. It builds on Quality Attenuation, the foundation of this deck, and it says the same about tails: a path's 99th percentile cannot be derived from its hops' 99th percentiles without the full distributions.</li>
       </ul>
     </div>
   </div>
-  <p class="src">RFC 9318, IAB Workshop Report: Measuring Network Quality for End-Users, October 2022, §5; RFC 10084, Quality of Outcome (QoO), IETF, November 2026, §3</p>
+  <p class="src">RFC 9318, IAB Workshop Report: Measuring Network Quality for End-Users, October 2022, §5; RFC 10084, Quality of Outcome (QoO), IETF, November 2026, §3 and Appendix B.3</p>
 </section>
 
 <!-- ============ 1.8 ============ -->
@@ -467,7 +467,7 @@
   <h2>Four objections, answered up front</h2>
   <div class="steps" style="grid-template-columns:repeat(2,1fr)">
     <div class="step"><div class="n">"A 2013 broadband consultancy's idea"</div><div class="t">Serious people are taking it seriously</div><div class="d">Two Broadband Forum standards, 2020 and 2022, edited with Spirent, chaired from Ericsson and ZTE. Vodafone and Domos co-authored the 2021 paper to the IAB workshop. Two PhD theses, Kent and CERN; peer-reviewed papers in 2020 and 2022. The maths is the SLO curve your team already draws, with loss added. So should we.</div></div>
-    <div class="step"><div class="n">"We already have p99 per link"</div><div class="t">It does not compose, and it has no loss in it</div><div class="d">A tail per link cannot be turned into the tail for the path or for the job. And a link that holds its p99 by dropping has met its number and broken the job.</div></div>
+    <div class="step"><div class="n">"We already have p99 per link"</div><div class="t">It does not compose, and it has no loss in it</div><div class="d">A tail per link cannot be turned into the tail for the path or for the job. The IETF says so in its own words: 99th-percentile values cannot be composed without the full distributions (RFC 10084, Appendix B.3). And a link that holds its p99 by dropping has met its number and broken the job.</div></div>
     <div class="step"><div class="n">"Measuring does not improve anything"</div><div class="t">How do you know you improved?</div><div class="d">Measure first. Then change something. Then measure again and check the deviation. That is the whole of it, and it is what QoS is.</div></div>
     <div class="step"><div class="n">"Where is the tooling"</div><div class="t">The timestamps are already in the silicon</div><div class="d">Active measurement protocols are deployed. The analysis is six steps on a spreadsheet's worth of data. The first plot is a week's work, not a product.</div></div>
   </div>
@@ -626,7 +626,7 @@
     <div>
       <ul class="notes">
         <li><b>Convolution is what happens to the curve when you add two random delays.</b> One hop delays a packet by about 6 µs, give or take; the next by about 9, give or take. The total is the first plus the second, but each is a spread, so the total is a spread too: every possible first delay combined with every possible second, weighted by how likely each pair is. That combining is the convolution, and its result is the path's curve. Written ΔQ<sub>A→Z</sub> = ΔQ<sub>A→B</sub> ⊕ ΔQ<sub>B→C</sub> ⊕ …; the loss multiplies through the same step.</li>
-        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·11.</li>
+        <li>Three things it says that adding points cannot: the path's typical delay is near the sum of the typical delays; the path's spread is wider than either hop's but narrower than adding the worst cases, because two rare bad draws rarely land on the same packet; so the path's p99 is <b>less than the sum of the two p99s</b>, and that gap is the over-build on page 1·13.</li>
         <li>Composition is <b>stronger than abstraction</b>: it lets a requirement at the top be split into budgets at every hop and for every supplier, and it works the other way, from measured hops to a predicted path.</li>
         <li>This is the property bandwidth lacks, and the reason a bandwidth SLA breaks down across a supply chain.</li>
         <li><b>The prediction assumes the hops do not affect each other.</b> In a fabric they do: one collective fills the leaf queue and the spine queue at the same moment, and the real path is slower than the prediction. So measure both. The hops, to know which one to fix. The path end to end, to know whether the hops are telling the truth. If the path comes out worse than the prediction, the gap is the queues filling together.</li>
