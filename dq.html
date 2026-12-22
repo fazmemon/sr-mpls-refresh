@@ -871,10 +871,10 @@
     </div>
     <div>
       <ul class="notes">
-        <li><b>One hop.</b> Up to about 70 % load the median delay is a packet or two, though one packet in twenty waits ten or more. Well past 100 % the queue sits nearly full: delay levels off near the depth of the buffer, and the excess is lost. At 150 % load a third of the packets are lost.</li>
+        <li><b>One hop.</b> Up to about 70 % load the median delay is a packet or two; at 70 %, one packet in twenty waits about ten. Well past 100 % the queue sits nearly full: delay levels off near the depth of the buffer, and the excess is lost. At 150 % load a third of the packets are lost.</li>
         <li><b>Five hops.</b> The delays combine and the losses compound. At 100 % load each hop loses 3 %; over five hops that is 15 %, and the median delay is five times one hop's.</li>
         <li>The path is in trouble at a lower load than any one of its hops appears to be.</li>
-        <li>The book's comment is that this is not as dire as it looks. In numbers: at 90 % load, five hops lose 2 % and the median delay is about 42 service times; past 100 % the path loses between a sixth and two fifths. And the delay and loss need not fall on every flow alike: that is the trade on page 2·11.</li>
+        <li>The book's comment is that this is not as dire as it looks. In numbers: at 90 % load, five hops lose 2 % and the median delay is about 42 service times; at 100 % they lose 15 %, at 110 % 40 %, and at 150 % nearly 90 %. And the delay and loss need not fall on every flow alike: that is the trade on page 2·11.</li>
       </ul>
       <p class="src">PNSol workshop pp.53–56</p>
     </div>
@@ -1481,7 +1481,7 @@
         <li>The book says there is one path to the top-right corner and points to a separate talk on lean networking for the argument: flow efficiency first.</li>
         <li>In fabric terms: a backend built to peak with nothing sharing it is close to top-left on average, though not during a collective. A frontend run on utilisation thresholds is bottom-right.</li>
       </ul>
-      <p class="src">PNSol workshop pp.28–29 · the corner captions and the fabric line are our reading</p>
+      <p class="src">PNSol workshop pp.28–29, and the lean-networking talk it points to · the corner captions and the fabric line are our reading</p>
     </div>
   </div>
 </section>
@@ -1651,7 +1651,7 @@
     <li>Putting flows with different contracts on the same resource creates room to trade. A small superior stream takes the low delay, and the cost of that is carried by the standard and economy classes.</li>
     <li>Selling plain bandwidth gives that trade up, unless the bandwidth is itself sold as one class with a contract of its own.</li>
     <li>Where one party sells bandwidth and another sells outcomes over it, the second takes the margin: for example an operator that assures outcomes over commodity lines.</li>
-    <li>Graceful degradation makes overbooking safer. When a risk matures, its cost can have been set and assigned in advance.</li>
+    <li>Graceful degradation makes overbooking safer. Its cost can be set and assigned before the risk matures.</li>
     <li>What risk remains goes into the contract, the way large electricity users accept being shed on demand.</li>
   </ul>
   <p class="src">PNSol workshop p.135</p>
@@ -1687,15 +1687,15 @@
   <p class="kicker">4 · 17</p>
   <h2>What it has been worth elsewhere</h2>
   <div class="tiles" style="grid-template-columns:repeat(4,1fr)">
-    <div class="tile"><div class="lbl">Kent's public-service network, 1,300 sites</div><div class="val" style="font-size:1.05em">a £1m upgrade avoided</div><div class="sub">The operator's own estimate. It stopped upgrading on utilisation and ran its links hotter.</div></div>
-    <div class="tile"><div class="lbl">BT Operate, wholesale broadband delivery</div><div class="val" style="font-size:1.05em">£2.3m, its own estimate</div><div class="sub">Scope to optimise planning rules, for a potential 30 % more use of key resources.</div></div>
+    <div class="tile"><div class="lbl">Kent's public-service network, 1,300 sites</div><div class="val" style="font-size:1.05em">a £1m upgrade mostly saved or deferred</div><div class="sub">The operator's own estimate. It stopped upgrading on utilisation and ran its links hotter.</div></div>
+    <div class="tile"><div class="lbl">BT Operate, wholesale broadband delivery</div><div class="val" style="font-size:1.05em">£2.3m, BT Operate's estimate</div><div class="sub">Scope to optimise planning rules, for a potential 30 % more use of key resources.</div></div>
     <div class="tile"><div class="lbl">a UK mobile operator</div><div class="val" style="font-size:1.05em">to first in its market</div><div class="sub">Second or third on a download measure. Doubled it with no new capital spend.</div></div>
     <div class="tile"><div class="lbl">a defence programme</div><div class="val" style="font-size:1.05em">goals shown unachievable</div><div class="sub">The supplier credits its analysis with the programme being cancelled.</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>Three are the supplier's own accounts and one is the operator's. They are here for scale, not as proof. The proof that counts in this room is our own measurement.</li>
+    <li>All four are told by the supplier or its partner; the Kent and BT figures are the customers' own estimates as quoted there. They are here for scale, not as proof. The proof that counts in this room is our own measurement.</li>
   </ul>
-  <p class="src">PNSol workshop pp.143, 145, 154 · Kent Public Service Network, the operator's published account, 2015</p>
+  <p class="src">PNSol workshop pp.143, 145, 154 · PNSol, BT Operate case study (2012) · Kent Public Service Network: an interview with its operator, published in 2015 by the supplier's partner</p>
 </section>
 
 <!-- ============ 4.7 THREE DOMAINS ============ -->
