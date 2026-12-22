@@ -238,7 +238,7 @@
     <div class="card chart">
       <div class="ct">One-way delay against packet size, one path. The line is the floor; the scatter above it is queueing.</div>
       <div id="p-gsv1" data-plot="gsv"></div>
-      <div class="schematic">Points simulated from published access-line figures (floor 16.9 ms, 13.3 µs per octet, queueing mean 1.7 ms). The shape is what matters; the same plot measured on the lab fabric is page 3·6.</div>
+      <div class="schematic">Points simulated from published access-line figures (floor 16.9 ms, 13.3 µs per octet, queueing mean 1.7 ms). The shape is what matters; the same plot measured on the lab fabric is page 3·7.</div>
     </div>
     <div>
       <ul class="notes">
@@ -953,7 +953,7 @@
         <li>On the radio paths the time to send a zero-length packet depends on how much of the bearer has been allocated, and that depends on the traffic just sent. So G moves as S moves.</li>
         <li>Hence the paradox: <b>small packets can wait longer on a "faster" bearer.</b></li>
         <li>The two directions differ: 9.8 µs per octet up, 3.6 down, on the same line. Each direction needs its own measurement.</li>
-        <li>For scale: the lab on page 3·6 reads G 0.43 ms and S 0.081 µs per octet on a 100 Mbit/s path.</li>
+        <li>For scale: the lab on page 3·7 reads G 0.43 ms and S 0.081 µs per octet on a 100 Mbit/s path.</li>
       </ul>
       <p class="src">PNSol workshop pp.132–133</p>
     </div>
@@ -1155,9 +1155,28 @@
   <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IETF 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
 
+<!-- ============ fabric (added 22 Dec 2026: the takeaways from mapping the standard's use onto a fabric) ============ -->
+<section data-views="full eng" data-key="fabric">
+  <p class="kicker">3 · 5</p>
+  <h2>The same method on a fabric: six things to do differently</h2>
+  <p class="lead">The standard was written for access lines. The method carries over unchanged. How it is run, and how it is read, changes in six places.</p>
+  <div class="steps" style="grid-template-columns:repeat(3,1fr); gap:18px 30px">
+    <div class="step"><div class="n">1</div><div class="t">Probe in the class</div><div class="d">The probe rides in the class it is measuring. In the lab, ping sat outside the checkpoint class and missed the fix.</div></div>
+    <div class="step"><div class="n">2</div><div class="t">Cover the paths</div><div class="d">With equal-cost paths, a measurement can be a mixture of routes. Pin the probe to one path, or sweep it across them, and record which was done.</div></div>
+    <div class="step"><div class="n">3</div><div class="t">Finer timestamps</div><div class="d">A segment takes tens of microseconds. Stamps of about a microsecond or finer, from hardware where the path offers them.</div></div>
+    <div class="step"><div class="n">4</div><div class="t">Read the floor as a check</div><div class="d">The floor and the link-rate cost are small here and should be the same everywhere. A fit that comes out different is a finding: an extra hop, a slower link, a reroute. The rest of the information is in the queueing.</div></div>
+    <div class="step"><div class="n">5</div><div class="t">Read the tail with the clock</div><div class="d">A result holds for the window it was taken in and the load at the time. Repeat it, and keep the time series, so a tail can be set beside what the jobs were doing.</div></div>
+    <div class="step"><div class="n">6</div><div class="t">Loss may be hiding</div><div class="d">On a class that is not allowed to drop, loss turns into waiting. Read pause time on the same picture as delay.</div></div>
+  </div>
+  <ul class="notes">
+    <li>And before any of it is interpreted: use it to find out what the traffic is (page 4·20).</li>
+  </ul>
+  <p class="src">TR-452.1 §5 and §6, read against a fabric · RFC 10084 §4.4 (mixtures of routes; when and under what load) · lab findings on pages 1·8 and 4·21</p>
+</section>
+
 <!-- ============ 3.4 ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 5</p>
+  <p class="kicker">3 · 6</p>
   <h2>From timestamps to G, S and V in six steps</h2>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
     <div class="step"><div class="n">1</div><div class="t">Match the packets</div><div class="d">The same packet at each observation point, each direction. Infer loss from the ones that never match.</div></div>
@@ -1176,7 +1195,7 @@
 
 <!-- ============ the six steps, run on the home lab ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 6</p>
+  <p class="kicker">3 · 7</p>
   <h2>The six steps, run on a lab fabric</h2>
   <div class="grid">
     <div class="card chart">
@@ -1198,7 +1217,7 @@
 
 <!-- ============ 3.5a reading the plot ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 7</p>
+  <p class="kicker">3 · 8</p>
   <h2>Reading the plot: nine shapes, and the box each one opens</h2>
   <div class="shapes">
     <div class="shape"><svg viewBox="0 0 380 70" role="img" aria-label="A flat, tight band of delay"><line x1="6" y1="56" x2="374" y2="56" stroke="#CFC8BB"/><g fill="#5A554D" fill-opacity=".45"></g><g fill="#C05A35" fill-opacity=".95"><circle cx="8.2" cy="47.1" r="1.7"/><circle cx="13.5" cy="46.9" r="1.7"/><circle cx="19.0" cy="48.9" r="1.7"/><circle cx="23.2" cy="49.6" r="1.7"/><circle cx="29.7" cy="46.9" r="1.7"/><circle cx="29.8" cy="49.6" r="1.7"/><circle cx="33.6" cy="49.4" r="1.7"/><circle cx="34.6" cy="48.4" r="1.7"/><circle cx="34.7" cy="47.7" r="1.7"/><circle cx="39.7" cy="46.6" r="1.7"/><circle cx="40.8" cy="46.3" r="1.7"/><circle cx="41.0" cy="49.7" r="1.7"/><circle cx="42.3" cy="47.1" r="1.7"/><circle cx="44.5" cy="48.7" r="1.7"/><circle cx="44.8" cy="47.1" r="1.7"/><circle cx="50.4" cy="49.2" r="1.7"/><circle cx="50.9" cy="48.3" r="1.7"/><circle cx="55.7" cy="47.3" r="1.7"/><circle cx="64.1" cy="46.8" r="1.7"/><circle cx="65.3" cy="48.8" r="1.7"/><circle cx="72.7" cy="46.4" r="1.7"/><circle cx="74.5" cy="47.0" r="1.7"/><circle cx="75.2" cy="48.2" r="1.7"/><circle cx="77.2" cy="49.3" r="1.7"/><circle cx="77.4" cy="48.4" r="1.7"/><circle cx="84.3" cy="47.2" r="1.7"/><circle cx="84.7" cy="49.5" r="1.7"/><circle cx="85.5" cy="46.9" r="1.7"/><circle cx="85.6" cy="46.3" r="1.7"/><circle cx="91.6" cy="47.2" r="1.7"/><circle cx="96.1" cy="47.8" r="1.7"/><circle cx="96.5" cy="46.4" r="1.7"/><circle cx="97.7" cy="46.8" r="1.7"/><circle cx="102.0" cy="47.5" r="1.7"/><circle cx="106.2" cy="48.3" r="1.7"/><circle cx="106.2" cy="46.7" r="1.7"/><circle cx="109.3" cy="47.5" r="1.7"/><circle cx="113.2" cy="49.4" r="1.7"/><circle cx="115.9" cy="49.7" r="1.7"/><circle cx="118.4" cy="48.6" r="1.7"/><circle cx="118.7" cy="48.7" r="1.7"/><circle cx="122.8" cy="48.3" r="1.7"/><circle cx="127.7" cy="46.7" r="1.7"/><circle cx="129.1" cy="46.3" r="1.7"/><circle cx="143.3" cy="46.3" r="1.7"/><circle cx="148.7" cy="49.5" r="1.7"/><circle cx="151.5" cy="48.7" r="1.7"/><circle cx="152.7" cy="49.7" r="1.7"/><circle cx="153.7" cy="46.3" r="1.7"/><circle cx="161.2" cy="48.5" r="1.7"/><circle cx="168.4" cy="47.9" r="1.7"/><circle cx="170.9" cy="48.8" r="1.7"/><circle cx="172.7" cy="47.3" r="1.7"/><circle cx="173.0" cy="49.8" r="1.7"/><circle cx="174.5" cy="46.5" r="1.7"/><circle cx="176.9" cy="48.2" r="1.7"/><circle cx="177.5" cy="48.9" r="1.7"/><circle cx="179.1" cy="49.4" r="1.7"/><circle cx="184.1" cy="48.9" r="1.7"/><circle cx="189.9" cy="48.7" r="1.7"/><circle cx="192.9" cy="49.1" r="1.7"/><circle cx="194.3" cy="49.5" r="1.7"/><circle cx="197.0" cy="47.5" r="1.7"/><circle cx="200.3" cy="48.7" r="1.7"/><circle cx="211.6" cy="49.4" r="1.7"/><circle cx="211.8" cy="49.3" r="1.7"/><circle cx="217.1" cy="47.7" r="1.7"/><circle cx="220.1" cy="49.0" r="1.7"/><circle cx="221.8" cy="49.3" r="1.7"/><circle cx="226.9" cy="48.3" r="1.7"/><circle cx="232.1" cy="48.4" r="1.7"/><circle cx="237.1" cy="47.6" r="1.7"/><circle cx="237.3" cy="48.3" r="1.7"/><circle cx="241.1" cy="48.4" r="1.7"/><circle cx="241.6" cy="46.5" r="1.7"/><circle cx="242.3" cy="48.5" r="1.7"/><circle cx="246.0" cy="49.8" r="1.7"/><circle cx="249.1" cy="49.4" r="1.7"/><circle cx="260.4" cy="48.8" r="1.7"/><circle cx="265.6" cy="47.6" r="1.7"/><circle cx="274.4" cy="48.8" r="1.7"/><circle cx="283.9" cy="48.3" r="1.7"/><circle cx="286.9" cy="47.8" r="1.7"/><circle cx="289.3" cy="49.2" r="1.7"/><circle cx="291.4" cy="46.5" r="1.7"/><circle cx="296.6" cy="48.9" r="1.7"/><circle cx="298.1" cy="46.3" r="1.7"/><circle cx="300.4" cy="48.4" r="1.7"/><circle cx="302.7" cy="47.9" r="1.7"/><circle cx="305.7" cy="47.0" r="1.7"/><circle cx="313.8" cy="48.7" r="1.7"/><circle cx="314.6" cy="48.0" r="1.7"/><circle cx="316.2" cy="48.4" r="1.7"/><circle cx="316.4" cy="49.5" r="1.7"/><circle cx="319.0" cy="47.1" r="1.7"/><circle cx="323.4" cy="46.2" r="1.7"/><circle cx="330.1" cy="47.3" r="1.7"/><circle cx="338.7" cy="48.6" r="1.7"/><circle cx="339.3" cy="46.9" r="1.7"/><circle cx="344.4" cy="46.8" r="1.7"/><circle cx="356.7" cy="49.5" r="1.7"/><circle cx="357.1" cy="48.6" r="1.7"/><circle cx="358.9" cy="47.8" r="1.7"/><circle cx="359.2" cy="49.4" r="1.7"/><circle cx="361.4" cy="47.4" r="1.7"/><circle cx="364.9" cy="48.6" r="1.7"/><circle cx="365.5" cy="46.9" r="1.7"/><circle cx="368.1" cy="47.8" r="1.7"/><circle cx="370.4" cy="49.1" r="1.7"/><circle cx="371.1" cy="49.5" r="1.7"/></g><text x="374" y="67" text-anchor="end" font-size="10" fill="#8A8378">time →</text></svg><div class="nm">A flat, tight band</div><div class="d">The floor. Read every other shape against it. Flat but too high is design: hops, proxies, distance. No queue setting moves it.</div></div>
@@ -1220,7 +1239,7 @@
 
 <!-- ============ 3.5 ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 8</p>
+  <p class="kicker">3 · 9</p>
   <h2>Configuring to the contracts</h2>
   <p class="lead">Once the QTAs through an element are known, the scheduling it needs can be computed. Contracts compose horizontally along the path and vertically at a multiplexing point, so this scales.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -1248,7 +1267,7 @@
 
 <!-- ============ a worked contract from the home lab ============ -->
 <section data-views="full eng">
-  <p class="kicker">3 · 9</p>
+  <p class="kicker">3 · 10</p>
   <h2>A worked contract: a checkpoint write between two sites</h2>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
     <div class="card">
@@ -1275,7 +1294,7 @@
 
 <!-- ============ 3.6 ============ -->
 <section data-views="full">
-  <p class="kicker">3 · 10</p>
+  <p class="kicker">3 · 11</p>
   <h2>A worked contract: three toll-quality voice lines over one DSL line</h2>
   <div class="grid" style="grid-template-columns:1.2fr 1fr">
     <div class="card">
