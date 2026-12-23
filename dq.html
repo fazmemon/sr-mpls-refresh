@@ -786,7 +786,7 @@
         <li>What the curve does not hold is <b>order</b>. Two runs with the same curve can differ in how the bad packets bunch, and bunched loss can hurt more (page 4·13). So keep the time series beside the curve.</li>
         <li>Everything in the definition is <b>observable</b>, which is what lets it be measured, contracted and standardised.</li>
       </ul>
-      <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IETF 2021, §3 · RFC 10084 §5.2 (what a distribution leaves out)</p>
+      <p class="src">PNSol workshop pp.48–49 · TR-452.1 §2.3 and §7.2 · Davies &amp; Thompson, IAB workshop paper 2021, §3 · RFC 10084 §5.2 (what a distribution leaves out)</p>
     </div>
   </div>
 </section>
@@ -854,7 +854,7 @@
         <li>This is the property bandwidth lacks, and the reason a bandwidth SLA breaks down across a supply chain.</li>
         <li><b>The prediction assumes the hops do not affect each other.</b> In a fabric they do: one collective fills the leaf queue and the spine queue at the same moment, and the real path is slower than the prediction. So measure both. The hops, to know which one to fix. The path end to end, to know whether the hops are telling the truth. If the path comes out worse than the prediction, the gap is the queues filling together.</li>
       </ul>
-      <p class="src">TR-452.1 §7.2.1, equation (3) · IETF 2021 §3.3 · PNSol workshop pp.7, 54, 93</p>
+      <p class="src">TR-452.1 §7.2.1, equation (3) · IAB workshop paper 2021 §3.3 · PNSol workshop pp.7, 54, 93</p>
     </div>
   </div>
 </section>
@@ -1028,7 +1028,7 @@
         <li>Statistics here means the instantaneous, predictive kind you can check in a small sample.</li>
         <li>The demo's budget on page 1·7 is the same object with one step: 99.9 % within 2 ms. After the fix the slowest of 1,000 packets took 0.56 ms, so the slack was about 1.4 ms.</li>
       </ul>
-      <p class="src">PNSol workshop pp.34, 73–76 · Davies, Ofcom 2009, slide 15 · IETF 2021 §3 (slack and hazard)</p>
+      <p class="src">PNSol workshop pp.34, 73–76 · Davies, Ofcom 2009, slide 15 · IAB workshop paper 2021 §3 (slack and hazard)</p>
     </div>
   </div>
 </section>
@@ -1075,7 +1075,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IETF 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 4·21)</p>
+  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IAB workshop paper 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 4·21)</p>
 </section>
 
 <!-- ============ 3.2 WORKED EXAMPLE ============ -->
@@ -1152,7 +1152,7 @@
     <li>Passive observation of live traffic works the same way, given sizes vary and the same packets are seen at each point.</li>
     <li><b>These are access-line numbers</b>, for paths that take milliseconds. A whole site's segment in the lab measured 15 and 29 µs (page 4·21), and a real switch hop is around a microsecond or less. A 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
   </ul>
-  <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IETF 2021 §4.1 · the fabric note is from the lab's own figures</p>
+  <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IAB workshop paper 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
 
 <!-- ============ fabric (added 22 Dec 2026: the takeaways from mapping the standard's use onto a fabric) ============ -->
@@ -1180,7 +1180,7 @@
   <h2>From timestamps to G, S and V in six steps</h2>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
     <div class="step"><div class="n">1</div><div class="t">Match the packets</div><div class="d">The same packet at each observation point, each direction. Infer loss from the ones that never match.</div></div>
-    <div class="step"><div class="n">2</div><div class="t">Correct the clocks</div><div class="d">Systematic offset between points. The sum of G both ways is stationary whatever the skew; the analysis uses that.</div></div>
+    <div class="step"><div class="n">2</div><div class="t">Correct the clocks</div><div class="d">Systematic offset between points. The sum of G both ways is stationary whatever the skew; the analysis uses that. Splitting that sum between the two directions needs an assumption, for instance that the floor is the same each way; one clock at both ends avoids it.</div></div>
     <div class="step"><div class="n">3</div><div class="t">Sort by size</div><div class="d">For each size, the minimum delay is the one that saw empty queues everywhere.</div></div>
     <div class="step"><div class="n">4</div><div class="t">Fit a line through the minima</div><div class="d">Linear regression. Holds even when S is stepped by cell or frame quantisation.</div></div>
     <div class="step"><div class="n">5</div><div class="t">Read G and S</div><div class="d">Intercept is G. Slope is S. Together, the structural delay of the path.</div></div>
@@ -1190,7 +1190,7 @@
     <li>Two assumptions: larger packets take at least as long on average, and some packets of each size see negligible contention. Both hold in practice.</li>
     <li>Then V against time says <b>when</b>, and V per segment says <b>where</b>. In fixed networks G and S are stable, so a continuous measurement compresses to almost nothing.</li>
   </ul>
-  <p class="src">IETF 2021 §4 · TR-452.1 §5.2 and §5.4</p>
+  <p class="src">IAB workshop paper 2021 §4 · TR-452.1 §5.2 and §5.4</p>
 </section>
 
 <!-- ============ the six steps, run on the home lab ============ -->
@@ -1869,7 +1869,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.67, 93, 98–99 · TR-452.1 §5.4–5.5 · IETF 2021 §5 · PNSol measurement data in "Stationarity is the new speed" (2017), slides 39–40; band spacing read from the chart</p>
+  <p class="src">PNSol workshop pp.67, 93, 98–99 · TR-452.1 §5.4–5.5 · IAB workshop paper 2021 §5 · PNSol measurement data in "Stationarity is the new speed" (2017), slides 39–40; band spacing read from the chart</p>
 </section>
 
 <!-- ============ CLOSE ============ -->
@@ -1877,7 +1877,7 @@
   <p class="kicker">In one line</p>
   <h2 style="font-size:1.7em; max-width:22em; margin:0 auto .4em">Measure the curve, find the tail, locate it, open the box.</h2>
   <p class="lead" style="margin:0 auto">Then measure again. The deviation from the curve is how you know anything improved.</p>
-  <p style="margin-top:2.4em; font-size:.6em; color:var(--muted);">Sources: PNSol, Fundamentals of Network Performance workshop (2013) · Davies, Ofcom (2009) · Reeve, Kent (2003) · Broadband Forum TR-452.1 (2020) · Davies, Thompson et al., IETF (2021) · RFC 9318 (2022) · Haeri et al., Computers (2022)</p>
+  <p style="margin-top:2.4em; font-size:.6em; color:var(--muted);">Sources: PNSol, Fundamentals of Network Performance workshop (2013) · Davies, Ofcom (2009) · Reeve, Kent (2003) · Broadband Forum TR-452.1 (2020) · Davies, Thompson et al., IAB workshop paper (2021) · RFC 9318 (2022) · Haeri et al., Computers (2022)</p>
 </section>
 
 </div>
