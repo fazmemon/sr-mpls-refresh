@@ -142,7 +142,7 @@
   <p class="lead">Start where everyone in the room started. Then the kicker.</p>
   <div class="steps">
     <div class="step"><div class="n">RECOGNISE</div><div class="t">Gold, silver, bronze</div><div class="d">Then DiffServ. Then per-application latency budgets along the path. We have all built this.</div></div>
-    <div class="step"><div class="n">THE KICKER</div><div class="t">It does not add up</div><div class="d">Page 1·4.</div></div>
+    <div class="step"><div class="n">THE KICKER</div><div class="t">It does not add up</div><div class="d">Per-hop numbers do not sum to what the job gets. That is where ΔQ comes from.</div></div>
     <div class="step"><div class="n">THE PROBLEMS</div><div class="t">What traditional QoS cannot see</div><div class="d">Averages, utilisation, bandwidth, the margins they force.</div></div>
     <div class="step"><div class="n">THEN</div><div class="t">A demo, and the fix</div><div class="d">A fabric shaped like ours, one plot. Then chapters 2 to 4.</div></div>
   </div>
@@ -152,9 +152,9 @@
 <section data-views="full exec eng">
   <p class="kicker">1 · 1</p>
   <h2>Where we all started: gold, silver, bronze</h2>
-  <p class="lead">Three classes. Mark the traffic, give the gold queue priority at every box.</p>
+  <p class="lead">Three classes. Mark the traffic, give the gold queue priority at every box, hope the rest sorts itself out.</p>
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">priority queue</div><div class="sub">voice, control traffic</div></div>
+    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">priority queue</div><div class="sub">voice, control traffic, the CEO's video</div></div>
     <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">weighted share</div><div class="sub">business applications</div></div>
     <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">whatever is left</div><div class="sub">bulk, backups, the internet</div></div>
   </div>
@@ -167,12 +167,19 @@
 <section data-views="full exec eng">
   <p class="kicker">1 · 2</p>
   <h2>Then DiffServ: the same idea, standardised</h2>
-  <div class="grid" style="grid-template-columns:1fr">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
       <div class="ct" style="margin:0 0 8px">What it gave us</div>
       <ul class="notes" style="margin:0">
         <li>A code point in every packet, and a <b>per-hop behaviour</b> for each: expedited forwarding, four assured classes with drop precedence, best effort.</li>
         <li>Trust boundaries, policers at the edge, a scheduler per box. Every vendor implements it; every fabric runs some of it today, PFC and ECN included.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin:0 0 8px">What it still did not give us</div>
+      <ul class="notes" style="margin:0">
+        <li>The unit is the <b>hop</b>. A per-hop behaviour says how a box treats a class. It says nothing about what the class gets <b>end to end</b>.</li>
+        <li>Loss and delay are handled as two separate knobs: a queue depth here, a drop profile there. The job experiences them as one thing.</li>
       </ul>
     </div>
   </div>
@@ -210,8 +217,9 @@
       <div class="ct" style="margin:0 0 8px">Three ways the sum fails</div>
       <ul class="notes" style="margin:0">
         <li><b>The number we add is not a number that adds.</b> A budget today takes each hop's slowest-1-in-100 figure, its p99, 10 µs here, 10 there, 30 at the far end, and sums them: "the path's p99 is 50". A p99 is one point on a curve, and points on two curves do not add. The curves combine, and the path's p99 falls out afterwards, somewhere else.</li>
-        <li><b>Loss is not in the budget.</b> A hop that holds its 10 µs by dropping has met its number and broken the job.</li>
-        <li><b>The budget was set on averages.</b> Each share was sized from a utilisation figure or an idle ping.</li>
+        <li><b>Loss is not in the budget.</b> A hop that holds its 10 µs by dropping has met its number and broken the job. The retransmit is the delay nobody budgeted.</li>
+        <li><b>The budget was set on averages.</b> Each share was sized from a utilisation figure or an idle ping. The moments that matter were never in the data.</li>
+        <li><b>Adding tails assumes the hops are independent.</b> In a fabric they are not: a collective fills the leaf queue and the spine queue in the same microsecond, so the per-hop sum under-protects. Where hops really are independent the sum over-protects, which is where the 64× comes from. Either way it is not the path's tail.</li>
       </ul>
     </div>
     <div class="card">
@@ -282,6 +290,7 @@
         <li><b>Under load.</b> Throughput 992 Mbit/s on a 1 Gbit/s link: the graph is green. Median delay 14 ms. Inside the 2 ms budget: <b>0 packets of 1,000</b>, and 7 never arrived.</li>
         <li><b>After one change.</b> The checkpoint traffic gets its own queue, served first: a priority class and one filter line. Median 0.46 ms. Inside the budget: <b>1,000 of 1,000</b>. The bulk traffic still gets 993 Mbit/s.</li>
         <li><b>The same picture, twice.</b> That is how you know it improved: for this stream, in these two runs.</li>
+        <li><b>If nothing moves.</b> Write the predicted shift down before the change. Then a null result still says something: the lever was wrong, or the effect sits under the sample's noise at the tail, or the hops are filling together. Each is a result. We are selling knowing, not an improvement.</li>
       </ul>
     </div>
   </div>
@@ -735,6 +744,12 @@
     <div class="step"><div class="n">2</div><div class="t">Find the bad tail</div><div class="d">Where the curve goes wrong past p80, by segment, by time of day.</div></div>
     <div class="step"><div class="n">3</div><div class="t">Locate it</div><div class="d">Add an observation point, halve the path, repeat.</div></div>
     <div class="step"><div class="n">4</div><div class="t">Open the box</div><div class="d">Which lever it is, then scheduling and classes. Capacity last.</div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="lbl">one measure</div><div class="sub">Delay and loss in one distribution per path. It is what the job feels.</div></div>
+    <div class="tile"><div class="lbl">it adds up</div><div class="sub">The path's curve is the sum of its hops. So a target for the job becomes a budget for each hop and each supplier.</div></div>
+    <div class="tile"><div class="lbl">it is cheap</div><div class="sub">A low-rate test stream and timestamps at two or more points. The silicon already has them. There is a standard for it.</div></div>
+    <div class="tile"><div class="lbl">it names the lever</div><div class="sub">Splits into what the design did, what the link rate did, what queueing did. Only the last is ours to schedule.</div></div>
   </div>
   <ul class="notes" style="margin-top:12px">
     <li>What it has been worth elsewhere: BT Operate, which runs BT's wholesale broadband delivery, gained scope to optimise its capacity planning rules after this kind of measurement: a potential 30 % more use of key resources, which it estimated at £2.3m. From the supplier's case study, 2012.</li>
