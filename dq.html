@@ -145,21 +145,21 @@
 <section data-views="full exec eng">
   <p class="kicker">1 · 1</p>
   <h2>Where we all started: gold, silver, bronze</h2>
-  <p class="lead">Three classes. Mark the traffic, give the gold queue priority at every box.</p>
+  <p class="lead">Three tiers of a frame relay circuit. The tier was how much of its rate the network committed to carry.</p>
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">priority queue</div><div class="sub">voice, control traffic</div></div>
-    <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">weighted share</div><div class="sub">business applications</div></div>
-    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">whatever is left</div><div class="sub">bulk, backups, the internet</div></div>
+    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">CIR at the port rate</div><div class="sub">all of it committed</div></div>
+    <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">CIR below the port rate</div><div class="sub">the burst above it marked discard eligible</div></div>
+    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">zero CIR</div><div class="sub">carried when there is room, dropped first</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>It worked, mostly, because the links were slow and the classes were few. Priority at each hop was enough to keep the small important flow ahead of the big one.</li>
+    <li>The contract was on the load. The committed rate was policed where the circuit entered the network; frames above it were marked, and were the first dropped under congestion.</li>
   </ul>
 </section>
 
 <!-- ============ 1 · 2 (was: 1 · 2) [id s4] ============ -->
 <section data-views="full exec eng">
   <p class="kicker">1 · 2</p>
-  <h2>Then DiffServ: the same idea, standardised</h2>
+  <h2>Then DiffServ: the tier moves into every packet</h2>
   <div class="grid" style="grid-template-columns:1fr">
     <div class="card">
       <div class="ct" style="margin:0 0 8px">What it gave us</div>
