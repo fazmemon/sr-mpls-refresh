@@ -172,8 +172,8 @@
     </div>
     <div>
       <ul class="notes">
-        <li>Ping on a quiet fabric measures the floor. Under load the same path is <b>6 to 25 times</b> slower, and that is the number the job gets.</li>
-        <li>These are consumer access paths, so the figures are large. The ratio is what matters, and it holds anywhere a queue can fill.</li>
+        <li>Ping on a quiet path gives its best case. Under load the same paths were <b>6 to 25 times</b> slower, and the job runs under load.</li>
+        <li>These are consumer access lines, so the figures are large. The ratio is each path's own. The effect holds anywhere a queue can fill.</li>
       </ul>
       <p class="src">Data presented at the IAB workshop, RFC 9318 §4.2.4</p>
     </div>
@@ -208,10 +208,10 @@
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
     <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">CIR at the port rate</div><div class="sub">all of it committed</div></div>
     <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">CIR below the port rate</div><div class="sub">the burst above it marked discard eligible</div></div>
-    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">zero CIR</div><div class="sub">carried when there is room, dropped first</div></div>
+    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">zero CIR</div><div class="sub">every frame discard eligible</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>The contract was on the load. The committed rate was policed where the circuit entered the network; frames above it were marked, and were the first dropped under congestion.</li>
+    <li>The contract was on the load. The committed rate was policed where the circuit entered the network; bursts above it were marked discard eligible, and were the first dropped under congestion.</li>
   </ul>
 </section>
 
@@ -219,14 +219,14 @@
 <section data-views="full exec eng">
   <p class="kicker">1 · 6</p>
   <h2>Then IP: CAR at the edge, WRED in the core</h2>
-  <p class="lead">Three classes. The rate limiter at the edge set IP precedence; weighted RED in the core dropped by it.</p>
+  <p class="lead">Three classes. CAR at the edge policed each customer and set IP precedence; weighted RED in the core dropped by it.</p>
   <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">high precedence</div><div class="sub">dropped last</div></div>
-    <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">medium precedence</div><div class="sub">dropped before gold</div></div>
-    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">low precedence</div><div class="sub">best effort, dropped first</div></div>
+    <div class="tile hl"><div class="lbl">gold</div><div class="val" style="font-size:1.1em">high precedence</div><div class="sub">drops start last</div></div>
+    <div class="tile"><div class="lbl">silver</div><div class="val" style="font-size:1.1em">medium precedence</div><div class="sub">drops start sooner</div></div>
+    <div class="tile"><div class="lbl">bronze</div><div class="val" style="font-size:1.1em">low precedence</div><div class="sub">best effort: drops start first</div></div>
   </div>
   <ul class="notes" style="margin-top:16px">
-    <li>No standard: a vendor's own features, and each network's own meaning for the three bits.</li>
+    <li>No standard for the classes: a vendor's own features, and each network's own use of the three precedence bits.</li>
   </ul>
   <p class="src">Cisco, 3 December 1997: committed access rate and weighted RED for premium and standard classes · NANOG list, 8 December 1998 (precedence set at the border by CAR, weighted RED against the low levels) and 17 May 1999 (gold, silver, bronze: set at entry, weighted RED in the network) · Faz, KPN, 2000 · RFC 2474 §4.2.1</p>
 </section>
