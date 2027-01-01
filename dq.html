@@ -625,7 +625,7 @@
       </ul>
     </div>
   </div>
-  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IAB workshop paper 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 5·7)</p>
+  <p class="src">PNSol workshop pp.67, 137 · TR-452.1 §5.1, requirements R-1 to R-7 · IAB workshop paper 2021 §5 · points drawn as on the lab fabric, where the taps sat at C and D (page 5·8)</p>
 </section>
 
 <!-- ============ 4 · 2 (was: 3 · 2) [id s49] ============ -->
@@ -682,7 +682,7 @@
   <ul class="notes" style="margin-top:14px">
     <li>A fixed-size ping stream gives a <b>blob</b>, not a line. The spread of sizes is what makes G and S separable.</li>
     <li>Passive observation of live traffic works the same way, given sizes vary and the same packets are seen at each point.</li>
-    <li><b>These are access-line numbers</b>, for paths that take milliseconds. A whole site's segment in the lab measured 15 and 29 µs (page 5·7), and a real switch hop is around a microsecond or less. A 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
+    <li><b>These are access-line numbers</b>, for paths that take milliseconds. A whole site's segment in the lab measured 15 and 29 µs (page 5·8), and a real switch hop is around a microsecond or less. A 10 µs stamp cannot draw a curve that narrow. The standard asks for "10 microseconds or better"; for a fabric, better means about a microsecond or finer, from hardware timestamps where the path offers them.</li>
   </ul>
   <p class="src">Broadband Forum TR-452.1 (Sept 2020), §5.1–5.4, requirements R-1 and R-13 to R-34 · IAB workshop paper 2021 §4.1 · the fabric note is from the lab's own figures</p>
 </section>
@@ -699,7 +699,7 @@
     <div class="step"><div class="n">5</div><div class="t">Read the tail with the clock</div><div class="d">A result holds for the window it was taken in and the load at the time. Repeat it, and keep the time series, so a tail can be set beside what the jobs were doing.</div></div>
     <div class="step"><div class="n">6</div><div class="t">Loss may be hiding</div><div class="d">On a class that is not allowed to drop, loss turns into waiting, and the waiting can land on other flows upstream. Read pause time on the same picture as delay.</div></div>
   </div>
-  <p class="src">TR-452.1 §5 and §6, read against a fabric: the reading is ours · RFC 10084 §4.3 and §4.4 (same service class; mixtures of routes; when and under what load) · lab findings on pages 2·8 and 5·7</p>
+  <p class="src">TR-452.1 §5 and §6, read against a fabric: the reading is ours · RFC 10084 §4.3 and §4.4 (same service class; mixtures of routes; when and under what load) · lab findings on pages 2·8 and 5·8</p>
 </section>
 
 <!-- ============ 4 · 5 (was: 3 · 6) [id s53] ============ -->
@@ -824,7 +824,7 @@
   </div>
   <ul class="notes" style="margin-top:22px;">
     <li><b>This traffic is new.</b> We do not yet know its mix or what it will become. The first use of the probe is to find out what is there (page 5·6).</li>
-    <li><b>In the lab so far:</b> which segment is slow (page 5·7), and server or network (page 5·8), on a frontend path. Neither measures inference.</li>
+    <li><b>In the lab so far:</b> which segment is slow (page 5·8), and server or network (page 5·9), on a frontend path. Neither measures inference.</li>
   </ul>
 </section>
 
@@ -845,9 +845,20 @@
   <p class="src">What we expect, not what we have measured. The estate's own figures are still to be measured.</p>
 </section>
 
-<!-- ============ 5 · 7 (was: 4 · 21) [id s84] ============ -->
-<section data-views="full eng">
+<!-- ============ 5 · 7 (new 30 Dec 2026: n_fepatterns) [id n_fepatterns] ============ -->
+<section data-views="full exec eng">
   <p class="kicker">5 · 7</p>
+  <h2>Frontend: the inference traffic we expect</h2>
+  <div class="dqd"><svg viewBox="0 0 1200 430" role="img" aria-label="The frontend drawn once. On the left, outside the site: users behind the provider edge, and another site reached over the interconnect. In the middle the frontend fabric. On its right two pools of GPU servers, a box of services and a box of storage. Ten numbered marks sit on the links: requests and large prompts in and replies out on the user side; tool calls on the link to services; retrieval, session cache and model weights on the link to storage; session cache between the two pools; several tenants on the fabric itself; and traffic to another site on the interconnect. A key on the right names the ten."><rect x="8" y="150" width="112" height="60" rx="9" class="panel"/><text x="22" y="174" text-anchor="start" class="ptitle" >users</text><rect x="166" y="165" width="50" height="30" rx="5" class="node"/><text x="191" y="185" text-anchor="middle" class="tick" >PE</text><rect x="8" y="318" width="150" height="60" rx="9" class="panel"/><text x="22" y="342" text-anchor="start" class="ptitle" >another site</text><rect x="290" y="120" width="130" height="120" rx="10" class="panel" style="stroke:var(--ink);stroke-width:1.2"/><text x="355" y="172" text-anchor="middle" class="ptitle" >frontend</text><text x="355" y="192" text-anchor="middle" class="ptitle" >fabric</text><rect x="520" y="14" width="262" height="58" rx="9" class="panel"/><text x="534" y="38" text-anchor="start" class="ptitle" >GPU servers</text><text x="534" y="58" text-anchor="start" class="small muted" >read the prompt, write the answer</text><rect x="520" y="100" width="262" height="58" rx="9" class="panel"/><text x="534" y="124" text-anchor="start" class="ptitle" >GPU servers</text><text x="534" y="144" text-anchor="start" class="small muted" >a second pool, where the two are split</text><rect x="520" y="206" width="262" height="58" rx="9" class="panel"/><text x="534" y="230" text-anchor="start" class="ptitle" >services</text><text x="534" y="250" text-anchor="start" class="small muted" >search, database, code run</text><rect x="520" y="300" width="262" height="78" rx="9" class="panel"/><text x="534" y="324" text-anchor="start" class="ptitle" >storage</text><text x="534" y="344" text-anchor="start" class="small muted" >documents, session cache on flash,</text><text x="534" y="362" text-anchor="start" class="small muted" >model weights</text><line x1="120" y1="180" x2="166" y2="180" class="link"/><line x1="216" y1="180" x2="290" y2="180" class="link"/><line x1="158" y1="348" x2="250" y2="348" class="link"/><line x1="250" y1="348" x2="320" y2="240" class="link"/><line x1="420" y1="180" x2="520" y2="43" class="link"/><line x1="420" y1="180" x2="520" y2="129" class="link"/><line x1="420" y1="180" x2="520" y2="235" class="link"/><line x1="420" y1="180" x2="520" y2="339" class="link"/><line x1="802" y1="43" x2="802" y2="129" class="link"/><line x1="782" y1="43" x2="802" y2="43" class="link"/><line x1="782" y1="129" x2="802" y2="129" class="link"/><circle cx="143" cy="162" r="11" style="fill:var(--wait)"/><text x="143" y="166.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">1</text><circle cx="143" cy="200" r="11" style="fill:var(--wait)"/><text x="143" y="204.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">2</text><circle cx="253" cy="162" r="11" style="fill:var(--wait)"/><text x="253" y="166.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">5</text><circle cx="470" cy="207" r="11" style="fill:var(--wait)"/><text x="470" y="211.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">3</text><circle cx="452" cy="234" r="11" style="fill:var(--wait)"/><text x="452" y="238.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">4</text><circle cx="474" cy="270" r="11" style="fill:var(--wait)"/><text x="474" y="274.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">6</text><circle cx="496" cy="306" r="11" style="fill:var(--wait)"/><text x="496" y="310.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">8</text><circle cx="816" cy="86" r="11" style="fill:var(--wait)"/><text x="816" y="90.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">7</text><circle cx="355" cy="222" r="11" style="fill:var(--wait)"/><text x="355" y="226.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">9</text><circle cx="204" cy="334" r="11" style="fill:var(--wait)"/><text x="204" y="338.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">10</text><text x="204" y="366" text-anchor="middle" class="small muted" >interconnect</text><text x="868" y="26" text-anchor="start" class="ptitle" >Ten patterns</text><circle cx="879" cy="52" r="11" style="fill:var(--wait)"/><text x="879" y="56.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">1</text><text x="898" y="56" text-anchor="start" class="small" >requests in: small and bursty</text><circle cx="879" cy="83" r="11" style="fill:var(--wait)"/><text x="879" y="87.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">2</text><text x="898" y="87" text-anchor="start" class="small" >replies out: a stream of small packets</text><circle cx="879" cy="114" r="11" style="fill:var(--wait)"/><text x="879" y="118.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">3</text><text x="898" y="118" text-anchor="start" class="small" >tool calls: several in one turn</text><circle cx="879" cy="145" r="11" style="fill:var(--wait)"/><text x="879" y="149.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">4</text><text x="898" y="149" text-anchor="start" class="small" >retrieval: before each answer</text><circle cx="879" cy="176" r="11" style="fill:var(--wait)"/><text x="879" y="180.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">5</text><text x="898" y="180" text-anchor="start" class="small" >large prompts in: a whole document</text><circle cx="879" cy="207" r="11" style="fill:var(--wait)"/><text x="879" y="211.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">6</text><text x="898" y="211" text-anchor="start" class="small" >session cache, to and from flash</text><circle cx="879" cy="238" r="11" style="fill:var(--wait)"/><text x="879" y="242.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">7</text><text x="898" y="242" text-anchor="start" class="small" >session cache, between pools</text><circle cx="879" cy="269" r="11" style="fill:var(--wait)"/><text x="879" y="273.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">8</text><text x="898" y="273" text-anchor="start" class="small" >model weights, at start and scale-out</text><circle cx="879" cy="300" r="11" style="fill:var(--wait)"/><text x="879" y="304.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">9</text><text x="898" y="304" text-anchor="start" class="small" >several tenants on the same links</text><circle cx="879" cy="331" r="11" style="fill:var(--wait)"/><text x="879" y="335.5" text-anchor="middle" class="tick" style="fill:#fff;font-weight:700">10</text><text x="898" y="335" text-anchor="start" class="small" >to another site</text></svg></div>
+  <ul class="notes" style="margin-top:12px;">
+    <li>Expected from how inference is served. None of it is yet measured on ours. 7 applies where one pool reads the prompt and another writes the answer; 10 where a request is served from another site.</li>
+  </ul>
+  <p class="src">A drawing. Patterns 1 to 7, 9 and 10 after "Inference patterns create unique network demands", overlaid.net, 15 October 2026. Pattern 8 is our own addition.</p>
+</section>
+
+<!-- ============ 5 · 8 (was: 4 · 21) [id s84] ============ -->
+<section data-views="full eng">
+  <p class="kicker">5 · 8</p>
   <h2>Frontend, measured: which segment is slow</h2>
   <p class="lead">The demo's probe packets, time-stamped twice more on the way: leaving the first site's border, and arriving at the second's. Three segments, one subtraction each.</p>
   <div class="card">
@@ -877,9 +888,9 @@
   <p class="src">Home lab (software routers in containers on one virtual machine, one clock, synthetic probe packets), 6 December 2026: taps on the two border routers; 1,000 packets sent per run; the second-site figure in run 2 is over the 987 that arrived</p>
 </section>
 
-<!-- ============ 5 · 8 (was: 4 · 22) [id s85] ============ -->
+<!-- ============ 5 · 9 (was: 4 · 22) [id s85] ============ -->
 <section data-views="full eng" data-key="servernet">
-  <p class="kicker">5 · 8</p>
+  <p class="kicker">5 · 9</p>
   <h2>Server or network? The same slow fetch, with two different answers</h2>
   <div class="grid" style="grid-template-columns:1.3fr 1fr">
     <div class="card">
@@ -902,9 +913,9 @@
   </div>
 </section>
 
-<!-- ============ 5 · 9 (was: 4 · 24) [id s87] ============ -->
+<!-- ============ 5 · 10 (was: 4 · 24) [id s87] ============ -->
 <section data-views="full eng">
-  <p class="kicker">5 · 9</p>
+  <p class="kicker">5 · 10</p>
   <h2>WAN and DCI: fixed G, and suppliers at the boundary</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr">
     <div class="card">
@@ -927,9 +938,9 @@
   <p class="src">PNSol workshop pp.67, 93, 98–99 · TR-452.1 §5.4–5.5 · IAB workshop paper 2021 §5 · PNSol measurement data in "Stationarity is the new speed" (2017), slides 39–40; band spacing read from the chart</p>
 </section>
 
-<!-- ============ 5 · 10 (was: 4 · 1) [id s64] ============ -->
+<!-- ============ 5 · 11 (was: 4 · 1) [id s64] ============ -->
 <section data-views="full eng">
-  <p class="kicker">5 · 10</p>
+  <p class="kicker">5 · 11</p>
   <h2>The contract: a Quantitative Timeliness Agreement</h2>
   <div class="flow" style="grid-template-columns:1fr auto 1.2fr auto 1fr">
     <div class="tile" style="text-align:center"><div class="lbl">demand side</div><div class="val" style="font-size:1em">offered load ≤ agreed</div><div class="sub">applications as load generators: rate, burst, on/off behaviour, elasticity</div></div>
@@ -945,9 +956,9 @@
   <p class="src">PNSol workshop pp.97–103 · PNSol (Davies, Thompson), Future Combat Systems ΔQ work, case write-up (2015)</p>
 </section>
 
-<!-- ============ 5 · 11 (was: 3 · 10) [id s57] ============ -->
+<!-- ============ 5 · 12 (was: 3 · 10) [id s57] ============ -->
 <section data-views="full eng">
-  <p class="kicker">5 · 11</p>
+  <p class="kicker">5 · 12</p>
   <h2>A worked contract: a checkpoint write between two sites</h2>
   <div class="grid" style="grid-template-columns:1.25fr 1fr">
     <div class="card">
@@ -971,9 +982,9 @@
   </div>
 </section>
 
-<!-- ============ 5 · 12 (was: 4 · 2) [id s65] ============ -->
+<!-- ============ 5 · 13 (was: 4 · 2) [id s65] ============ -->
 <section data-views="full exec eng">
-  <p class="kicker">5 · 12</p>
+  <p class="kicker">5 · 13</p>
   <h2>Classes, not apps. Three of them.</h2>
   <p class="lead"> Apps go into a few classes, and the contract is per class. The material agrees: three is usually enough.</p>
   <div class="steps" style="grid-template-columns:repeat(3,1fr)">
@@ -988,9 +999,9 @@
   <p class="src">PNSol workshop pp.93, 112–115, 125 · Davies, Ofcom 2009, slides 26–27, 36–37</p>
 </section>
 
-<!-- ============ 5 · 13 (was: 3 · 9) [id s56] ============ -->
+<!-- ============ 5 · 14 (was: 3 · 9) [id s56] ============ -->
 <section data-views="full eng">
-  <p class="kicker">5 · 13</p>
+  <p class="kicker">5 · 14</p>
   <h2>Configuring to the contracts</h2>
   <p class="lead">Once the QTAs through an element are known, the scheduling it needs can be computed. Contracts compose horizontally along the path and vertically at a multiplexing point, so this scales.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -1593,7 +1604,7 @@
     <li><b>Horizontal.</b> Parties at the same layer: the fabric team, the interconnect team and the provider; in a telco, access provider plus core provider, or one silo's RAN beside another's core. Each gets a budget; if each stays inside, the whole does. Two parties with a bandwidth figure each have nothing to reconcile; two parties with a curve each do.</li>
     <li><b>Vertical.</b> Application outcome above, packet transport below. Aggregate many flows' requirements upward; extract one flow's share downward. Aggregation holds as long as the sharing is unbiased, which is the case for the randomness nature selected for.</li>
     <li>The same calculus runs in reverse: from measured hops to a predicted path, before anything is built or re-routed.</li>
-    <li>Page 5·7 shows the split measured: three segments of one path, each with its own figure.</li>
+    <li>Page 5·8 shows the split measured: three segments of one path, each with its own figure.</li>
   </ul>
   <p class="src">Davies, Ofcom 2009, slides 8, 18–21 · PNSol workshop pp.7, 93, 131 · TR-452.1 §5.5</p>
 </section>
